@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>위급시 내위치 QR — 1초 위치 공유</title>
-<meta name="description" content="위급한 순간 내 위치를 대형 QR 코드와 현장 사진 합본으로 즉시 공유. 119·112 원터치 전화, 보호자 비상 문자, 사이렌·화면 점멸. 100% 폰 안에서만 처리됩니다.">
+<meta id="metaDesc" name="description" content="위급한 순간 내 위치를 대형 QR 코드와 현장 사진 합본으로 즉시 공유. 위급 상황 10종 원터치 멘트·119·112 원터치 전화·보호자 비상 문자·사이렌·화면 점멸. 100% 폰 안에서만 처리됩니다.">
 <meta name="theme-color" content="#07070a">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,46 +12,57 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="위급시 내위치 QR">
 <meta property="og:title" content="위급시 내위치 QR — 1초 위치 공유">
-<meta property="og:description" content="켜자마자 내 위치 QR 자동 생성 · 현장 사진+QR 합본 · 119·112 원터치 · 보호자 비상 문자">
+<meta property="og:description" content="켜자마자 내 위치 QR 자동 생성 · 위급 상황 10종 원터치 멘트 · 현장 사진+QR 합본 · 119·112 원터치 · 보호자 비상 문자">
 <meta property="og:type" content="website">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="./icons/icon-16.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<link rel="stylesheet" href="./css/app.css?v=1">
+<link rel="stylesheet" href="./css/app.css?v=3">
 </head>
 <body>
 
 <div class="safety-bar" role="note">
   <span class="warn" aria-hidden="true">!</span>
-  <span>응급 시 <b>119·112 직접 전화</b>가 최우선입니다. 이 앱은 위치 공유 보조 도구입니다.</span>
+  <span id="safetyText" data-i18n-html="safetyHtml">응급 시 <b>119·112 직접 전화</b>가 최우선입니다. 이 앱은 위치 공유 보조 도구입니다.</span>
 </div>
 
 <main class="wrap">
 
   <header class="top">
     <div class="brand">
-      <img class="brand-icon" src="./icons/icon-192.png" alt="" width="36" height="36">
+      <img class="brand-icon" src="./icons/icon-192.png" alt="" width="32" height="32">
       <div class="brand-txt">
-        <h1>위급시 내위치 QR</h1>
-        <p>켜자마자 위치 QR 자동 생성 · 100% 폰 안에서 처리</p>
+        <h1 data-i18n="brandTitle">위급시 내위치 QR</h1>
+        <p data-i18n="brandSub">켜자마자 위치 QR 자동 생성 · 100% 폰 안에서 처리</p>
       </div>
     </div>
+    <button type="button" class="lang-btn" id="btnLang" aria-label="언어 변경">KO</button>
   </header>
+
+  <!-- ── 위치 권한 안내 카드 (권한 거부·위치 꺼짐 시 상단에 바로 표시) ── -->
+  <section class="perm-card" id="permCard" hidden role="alert">
+    <div class="perm-head">
+      <span class="perm-ico" aria-hidden="true">⚠️</span>
+      <div class="perm-title" data-i18n="permTitle">위급 시 내 위치를 보내려면 위치 권한을 허용해 주세요</div>
+    </div>
+    <p class="perm-guide" data-i18n-html="permGuideHtml">주소창 왼쪽 자물쇠(⋮) 또는 안드로이드 설정 › 앱 › 브라우저 › 권한에서 이 사이트의 <b>위치</b>를 <b>'허용'</b>으로 바꿔 주세요.</p>
+    <button type="button" class="perm-btn" id="btnPermRetry" data-i18n="permBtn">위치 다시 요청</button>
+  </section>
 
   <!-- ── 대형 위치 QR ─────────────────────────────────────────── -->
   <section class="qr-card" aria-label="내 위치 QR 코드">
     <div class="status-row">
-      <span class="status-pill wait" id="statusPill" aria-live="polite"><i class="dot" aria-hidden="true"></i><span id="statusText">위치 확인 중…</span></span>
-      <button type="button" class="mini-btn" id="btnGpsRetry" hidden>GPS 다시 찾기</button>
+      <span class="status-pill wait" id="statusPill" aria-live="polite"><i class="dot" aria-hidden="true"></i><span id="statusText" data-i18n="statusWait">위치 확인 중…</span></span>
+      <button type="button" class="mini-btn" id="btnGpsRetry" data-i18n="gpsRetry" hidden>GPS 다시 찾기</button>
     </div>
 
     <div class="qr-box" id="qrBox">
       <canvas id="qrCanvas" width="720" height="720" role="img" aria-label="내 위치 지도 링크 QR 코드"></canvas>
       <div class="qr-empty" id="qrEmpty">
         <div class="qr-empty-ico" aria-hidden="true">⌖</div>
-        <div class="qr-empty-t">위치를 받는 중…</div>
-        <small>권한을 허용하거나 아래에서 예시를 눌러 보세요</small>
+        <div class="qr-empty-t" data-i18n="qrEmptyT">위치를 받는 중…</div>
+        <small data-i18n="qrEmptyS">권한을 허용하거나 아래에서 예시를 눌러 보세요</small>
       </div>
       <span class="corner tl" aria-hidden="true"></span>
       <span class="corner tr" aria-hidden="true"></span>
@@ -67,76 +78,102 @@
       <span class="sep" aria-hidden="true">·</span>
       <span id="timeText">----.--.-- --:--:--</span>
     </div>
-    <div class="url-line" id="urlText">위치를 받으면 지도 링크가 여기에 표시됩니다</div>
+    <div class="url-line" id="urlText" data-i18n="urlPlaceholder">위치를 받으면 지도 링크가 여기에 표시됩니다</div>
 
-    <div class="map-chips" role="group" aria-label="지도 앱 선택">
-      <button type="button" class="chip is-on" data-map="google" aria-pressed="true">구글맵</button>
-      <button type="button" class="chip" data-map="kakao" aria-pressed="false">카카오맵</button>
-      <button type="button" class="chip" data-map="naver" aria-pressed="false">네이버지도</button>
+    <div class="map-chips" id="mapChips" role="group" aria-label="지도 앱 선택" data-i18n-aria="mapChipsAria">
+      <button type="button" class="chip is-on" data-map="google" aria-pressed="true" data-i18n="mapGoogle">구글맵</button>
+      <button type="button" class="chip" data-map="kakao" aria-pressed="false" data-i18n="mapKakao">카카오맵</button>
+      <button type="button" class="chip" data-map="naver" aria-pressed="false" data-i18n="mapNaver">네이버지도</button>
+      <button type="button" class="chip" data-map="kakaoNavi" aria-pressed="false" data-i18n="mapKakaoNavi">카카오내비</button>
     </div>
   </section>
 
-  <!-- ── 현장 사진 + 위치 QR 합본 ─────────────────────────────── -->
-  <section class="photo-actions" aria-label="위치 카드 만들기">
+  <!-- ── 보내기 액션 (빠른 전송 · 사진 합본) ──────────────────── -->
+  <section class="photo-actions" aria-label="위치 보내기">
+    <button type="button" class="btn btn-quick" id="btnQuickSend">
+      <span class="btn-ico" aria-hidden="true">⚡</span>
+      <span class="btn-txt"><b data-i18n="quickTitle">사진 없이 위치+QR 바로 보내기</b><small data-i18n="quickSub">상황 멘트 + 시각·좌표·지도 링크 + QR 카드 즉시 공유</small></span>
+    </button>
     <button type="button" class="btn btn-photo" id="btnPhoto">
       <span class="btn-ico" aria-hidden="true">📷</span>
-      <span class="btn-txt"><b>현장 사진 + 위치 QR 합본 만들기</b><small>사진 한 장으로 위치·시각·QR이 박힌 이미지</small></span>
+      <span class="btn-txt"><b data-i18n="photoTitle">현장 사진 + 위치 QR 합본 만들기</b><small data-i18n="photoSub">사진 한 장으로 위치·시각·QR이 박힌 이미지</small></span>
     </button>
     <input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
     <input type="file" id="fileAlbum" accept="image/*" hidden>
     <div class="sub-actions">
-      <button type="button" class="btn-ghost" id="btnAlbum">🖼️ 앨범에서 고르기</button>
-      <button type="button" class="btn-ghost" id="btnCardOnly">🆘 좌표 QR 카드만</button>
+      <button type="button" class="btn-ghost" id="btnAlbum" data-i18n="btnAlbum">🖼️ 앨범에서 고르기</button>
+      <button type="button" class="btn-ghost" id="btnCardOnly" data-i18n="btnCardOnly">🆘 좌표 QR 카드만</button>
     </div>
   </section>
 
-  <!-- ── 원터치 긴급 전화 ─────────────────────────────────────── -->
-  <section class="calls" aria-label="원터치 긴급 전화">
+  <!-- ── 원터치 긴급 전화 (국가별 자동 전환: KO 119·112 / EN 911 / JA 119·110) ── -->
+  <section class="calls" id="calls" aria-label="원터치 긴급 전화">
     <a class="call call-119" href="tel:119" id="call119" aria-label="119 소방 구급 전화">
-      <span class="call-num">119</span>
-      <span class="call-lb">📞 소방·구급</span>
+      <span class="call-num" id="call119Num">119</span>
+      <span class="call-lb" id="call119Lb">📞 소방·구급</span>
     </a>
     <a class="call call-112" href="tel:112" id="call112" aria-label="112 경찰 전화">
-      <span class="call-num">112</span>
-      <span class="call-lb">🚓 경찰</span>
+      <span class="call-num" id="call112Num">112</span>
+      <span class="call-lb" id="call112Lb">🚓 경찰</span>
     </a>
+  </section>
+
+  <!-- ── 위급 상황 원터치 멘트 (10가지) ──────────────────────── -->
+  <section class="situations" aria-label="위급 상황 원터치 멘트">
+    <div class="sec-head">
+      <h2 data-i18n="sitTitle">🚨 위급 상황 원터치 멘트</h2>
+      <span class="count" id="sitState">기본</span>
+    </div>
+    <div class="sit-grid" id="sitGrid" role="group" aria-label="위급 상황 선택 (다시 누르면 해제)" data-i18n-aria="sitGridAria">
+      <button type="button" class="sit-btn" data-sit="0" aria-pressed="false"><span class="sit-emoji" aria-hidden="true">🩹</span><span class="sit-label">다쳤어요·응급</span></button>
+      <button type="button" class="sit-btn" data-sit="1" aria-pressed="false"><span class="sit-emoji" aria-hidden="true">🚗</span><span class="sit-label">교통사고</span></button>
+      <button type="button" class="sit-btn" data-sit="2" aria-pressed="false"><span class="sit-emoji" aria-hidden="true">⛰️</span><span class="sit-label">등산 조난·길 잃음</span></button>
+      <button type="button" class="sit-btn" data-sit="3" aria-pressed="false"><span class="sit-emoji" aria-hidden="true">🔥</span><span class="sit-label">화재·연기 발견</span></button>
+      <button type="button" class="sit-btn" data-sit="4" aria-pressed="false"><span class="sit-emoji" aria-hidden="true">🆘</span><span class="sit-label">위협·따라옴</span></button>
+      <button type="button" class="sit-btn" data-sit="5" aria-pressed="false"><span class="sit-emoji" aria-hidden="true">🛗</span><span class="sit-label">엘리베이터·갇힘</span></button>
+      <button type="button" class="sit-btn" data-sit="6" aria-pressed="false"><span class="sit-emoji" aria-hidden="true">🌊</span><span class="sit-label">침수·낙석 위험</span></button>
+      <button type="button" class="sit-btn" data-sit="7" aria-pressed="false"><span class="sit-emoji" aria-hidden="true">😵</span><span class="sit-label">어지러움·응급증상</span></button>
+      <button type="button" class="sit-btn" data-sit="8" aria-pressed="false"><span class="sit-emoji" aria-hidden="true">🧒</span><span class="sit-label">아이·가족 떨어짐</span></button>
+      <button type="button" class="sit-btn" data-sit="9" aria-pressed="false"><span class="sit-emoji" aria-hidden="true">🚙</span><span class="sit-label">차량 고장·정차</span></button>
+    </div>
+    <p class="sit-preview" id="sitPreview">기본 문구: “긴급 도움 요청! 현재 위치입니다.”</p>
   </section>
 
   <!-- ── 보호자 비상 문자 ─────────────────────────────────────── -->
   <section class="guardian" aria-label="보호자 비상 문자">
     <div class="sec-head">
-      <h2>🆘 보호자 비상 문자</h2>
+      <h2 data-i18n="guardianTitle">🆘 보호자 비상 문자</h2>
       <span class="count" id="guardianCount">0/3</span>
     </div>
     <div class="guardian-list" id="guardianList"></div>
-    <p class="guardian-hint" id="guardianHint">보호자 연락처를 저장하면 누르는 즉시 위치 문자가 열립니다.</p>
+    <p class="guardian-hint" id="guardianHint" data-i18n="guardianHint">보호자 연락처를 저장하면 누르는 즉시 위치 문자가 열립니다.</p>
     <div class="guardian-actions">
       <button type="button" class="btn btn-sms" id="btnEditGuardians">＋ 보호자 연락처 추가</button>
-      <button type="button" class="btn-ghost" id="btnCopyLink">📋 위치 링크 복사</button>
+      <button type="button" class="btn-ghost" id="btnCopyLink" data-i18n="btnCopyLink">📋 위치 링크 복사</button>
     </div>
   </section>
 
   <!-- ── 보조 신호 도구 ───────────────────────────────────────── -->
   <section class="tools" aria-label="보조 신호 도구">
     <div class="sec-head">
-      <h2>🔔 보조 신호 도구</h2>
+      <h2 data-i18n="toolsTitle">🔔 보조 신호 도구</h2>
       <span class="count" id="toolsState">꺼짐</span>
     </div>
     <div class="tools-row">
       <button type="button" class="tool" id="btnSiren" aria-pressed="false">
         <span class="tool-ico" aria-hidden="true">📢</span>
-        <span class="tool-name">사이렌</span>
-        <small>켜기 / 끄기</small>
+        <span class="tool-name" data-i18n="toolSiren">사이렌</span>
+        <small data-i18n="toolToggle">켜기 / 끄기</small>
       </button>
       <button type="button" class="tool" id="btnWhistle" aria-pressed="false">
         <span class="tool-ico" aria-hidden="true">📣</span>
-        <span class="tool-name">호루라기</span>
-        <small>켜기 / 끄기</small>
+        <span class="tool-name" data-i18n="toolWhistle">호루라기</span>
+        <small data-i18n="toolToggle">켜기 / 끄기</small>
       </button>
       <button type="button" class="tool" id="btnStrobe" aria-pressed="false">
         <span class="tool-ico" aria-hidden="true">⚡</span>
-        <span class="tool-name">화면 점멸</span>
-        <small>탭해 종료</small>
+        <span class="tool-name" data-i18n="toolStrobe">화면 점멸</span>
+        <small data-i18n="toolTapStop">탭해 종료</small>
       </button>
     </div>
   </section>
@@ -144,45 +181,66 @@
   <!-- ── 예시 체험 · 직접 입력 ─────────────────────────────────── -->
   <section class="fallback" aria-label="위치 직접 입력 및 예시 체험">
     <details id="fallbackDetails">
-      <summary>위치가 안 잡히나요? — 예시 체험 · 직접 입력</summary>
+      <summary data-i18n="fallbackSummary">위치가 안 잡히나요? — 예시 체험 · 직접 입력</summary>
       <div class="ex-row">
-        <button type="button" class="ex-btn" data-lat="35.1905" data-lng="126.824" data-name="광주 수완지구">광주 수완지구</button>
-        <button type="button" class="ex-btn" data-lat="37.5547" data-lng="126.9707" data-name="서울역">서울역</button>
+        <button type="button" class="ex-btn" data-ex="suwan" data-lat="35.1905" data-lng="126.824" data-name="광주 수완지구">광주 수완지구</button>
+        <button type="button" class="ex-btn" data-ex="seoul" data-lat="37.5547" data-lng="126.9707" data-name="서울역">서울역</button>
       </div>
       <div class="manual-row">
-        <input id="inLat" type="text" inputmode="decimal" autocomplete="off" placeholder="위도 35.1905" aria-label="위도">
-        <input id="inLng" type="text" inputmode="decimal" autocomplete="off" placeholder="경도 126.8240" aria-label="경도">
-        <button type="button" id="btnManual">적용</button>
+        <input id="inLat" type="text" inputmode="decimal" autocomplete="off" placeholder="위도 35.1905" aria-label="위도" data-i18n-ph="inLatPh">
+        <input id="inLng" type="text" inputmode="decimal" autocomplete="off" placeholder="경도 126.8240" aria-label="경도" data-i18n-ph="inLngPh">
+        <button type="button" id="btnManual" data-i18n="btnManual">적용</button>
       </div>
-      <p class="fallback-note">예시·직접 입력 위치는 실제 GPS가 아니며 화면에 <b>예시 위치</b>로 표시됩니다. 위도 칸에 <b>35.1935, 126.8240</b>처럼 한 번에 붙여 넣어도 됩니다.</p>
+      <p class="fallback-note" data-i18n-html="fallbackNoteHtml">예시·직접 입력 위치는 실제 GPS가 아니며 화면에 <b>예시 위치</b>로 표시됩니다. 위도 칸에 <b>35.1935, 126.8240</b>처럼 한 번에 붙여 넣어도 됩니다.</p>
     </details>
   </section>
 
   <footer class="foot">
-    모든 위치·사진 처리는 이 기기 브라우저 안에서만 이루어지며 서버로 전송·저장되지 않습니다.
+    <span data-i18n="footText">모든 위치·사진 처리는 이 기기 브라우저 안에서만 이루어지며 서버로 전송·저장되지 않습니다.</span>
   </footer>
   <!-- 광고 자리 (긴급 버튼을 가리지 않는 최하단 비방해 영역 — 현재 비어 있음) -->
   <div class="ad-slot" id="ad-slot" hidden aria-hidden="true"></div>
 
 </main>
 
+<!-- ── 첫 실행 비상 연락처 안내 (비차단형 · 나중에 하기 가능) ─── -->
+<div class="modal" id="introModal" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="modal-backdrop" data-close="introModal"></div>
+  <div class="sheet sheet-sm intro-sheet">
+    <div class="sheet-head">
+      <h2 id="introTitle" data-i18n="introTitle">비상 시 누구에게 보낼까요?</h2>
+      <button type="button" class="x" data-close="introModal" aria-label="닫기 (나중에 하기)" data-i18n-aria="introCloseAria">✕</button>
+    </div>
+    <p class="intro-sub" data-i18n-html="introSubHtml">먼저 등록해 두세요 <small>(최대 3명 · 기기에만 저장)</small></p>
+    <div class="g-form">
+      <input id="introName" type="text" maxlength="20" placeholder="이름 (예: 아내)" aria-label="보호자 이름" data-i18n-ph="introNamePh">
+      <input id="introPhone" type="tel" inputmode="tel" maxlength="20" placeholder="전화번호 (예: 010-1234-5678)" aria-label="보호자 전화번호" data-i18n-ph="introPhonePh">
+    </div>
+    <div class="intro-actions">
+      <button type="button" class="btn btn-sms" id="btnIntroSave" data-i18n="btnIntroSave">저장하고 시작</button>
+      <button type="button" class="btn-ghost" id="btnIntroSkip" data-i18n="btnIntroSkip">나중에 하기 (바로 쓰기)</button>
+    </div>
+    <p class="sheet-meta" data-i18n="introMeta">등록하지 않아도 119·112 전화와 위치 QR은 지금 바로 쓸 수 있습니다.</p>
+  </div>
+</div>
+
 <!-- ── 저장 미리보기 모달 ─────────────────────────────────────── -->
 <div class="modal" id="previewModal" hidden role="dialog" aria-modal="true" aria-labelledby="previewTitle">
   <div class="modal-backdrop" data-close="previewModal"></div>
   <div class="sheet">
     <div class="sheet-head">
-      <h2 id="previewTitle">저장 준비 완료</h2>
-      <button type="button" class="x" data-close="previewModal" aria-label="닫기">✕</button>
+      <h2 id="previewTitle" data-i18n="previewTitle">저장 준비 완료</h2>
+      <button type="button" class="x" data-close="previewModal" aria-label="닫기" data-i18n-aria="previewCloseAria">✕</button>
     </div>
     <p class="sheet-file" id="previewName">sos_qr_00000000_000000.png</p>
-    <div class="preview-wrap"><img id="previewImg" alt="현장 사진과 위치 QR 합본 미리보기"></div>
+    <div class="preview-wrap"><img id="previewImg" alt="현장 사진과 위치 QR 합본 미리보기" data-i18n-aria="previewImgAlt"></div>
     <p class="sheet-meta" id="previewMeta">1080×1440 PNG</p>
-    <p class="sheet-tip" id="previewTip">카톡·갤러리에서 QR을 길게 누르면 바로 지도가 열려요. 공유 시 클릭 링크도 함께 전송돼요.</p>
+    <p class="sheet-tip" id="previewTip" data-i18n="previewTip">카톡·갤러리에서 QR을 길게 누르면 바로 지도가 열려요. 공유 시 클릭 링크도 함께 전송돼요.</p>
     <div class="sheet-actions">
-      <button type="button" class="btn btn-share" id="btnShare">📤 공유하기</button>
-      <button type="button" class="btn btn-download" id="btnDownload">⬇️ 다운로드</button>
+      <button type="button" class="btn btn-share" id="btnShare" data-i18n="btnShare">📤 공유하기</button>
+      <button type="button" class="btn btn-download" id="btnDownload" data-i18n="btnDownload">⬇️ 다운로드</button>
     </div>
-    <button type="button" class="btn-ghost wide" data-close="previewModal">닫기</button>
+    <button type="button" class="btn-ghost wide" data-close="previewModal" data-i18n="btnClose">닫기</button>
   </div>
 </div>
 
@@ -191,28 +249,28 @@
   <div class="modal-backdrop" data-close="guardianModal"></div>
   <div class="sheet sheet-sm">
     <div class="sheet-head">
-      <h2 id="guardianTitle">보호자 연락처 <small>최대 3명</small></h2>
-      <button type="button" class="x" data-close="guardianModal" aria-label="닫기">✕</button>
+      <h2 id="guardianTitle"><span data-i18n="guardianModalTitle">보호자 연락처</span> <small data-i18n="guardianModalMax">최대 3명</small></h2>
+      <button type="button" class="x" data-close="guardianModal" aria-label="닫기" data-i18n-aria="previewCloseAria">✕</button>
     </div>
     <div class="g-list" id="gManageList"></div>
     <div class="g-form" id="gForm">
-      <input id="gName" type="text" maxlength="20" placeholder="이름 (예: 아내)" aria-label="보호자 이름">
-      <input id="gPhone" type="tel" inputmode="tel" maxlength="20" placeholder="전화번호 (예: 010-1234-5678)" aria-label="보호자 전화번호">
-      <button type="button" class="btn btn-sms" id="btnAddGuardian">추가</button>
+      <input id="gName" type="text" maxlength="20" placeholder="이름 (예: 아내)" aria-label="보호자 이름" data-i18n-ph="gNamePh">
+      <input id="gPhone" type="tel" inputmode="tel" maxlength="20" placeholder="전화번호 (예: 010-1234-5678)" aria-label="보호자 전화번호" data-i18n-ph="gPhonePh">
+      <button type="button" class="btn btn-sms" id="btnAddGuardian" data-i18n="btnAddGuardian">추가</button>
     </div>
-    <p class="sheet-meta">저장한 연락처는 이 기기 브라우저(localStorage)에만 보관됩니다.</p>
-    <button type="button" class="btn-ghost wide" data-close="guardianModal">닫기</button>
+    <p class="sheet-meta" data-i18n="guardianModalMeta">저장한 연락처는 이 기기 브라우저(localStorage)에만 보관됩니다.</p>
+    <button type="button" class="btn-ghost wide" data-close="guardianModal" data-i18n="btnClose">닫기</button>
   </div>
 </div>
 
 <!-- ── 화면 점멸 오버레이 ─────────────────────────────────────── -->
 <div id="strobeOverlay" class="strobe-overlay" hidden role="button" aria-label="화면 점멸 끄기" tabindex="0">
-  <div class="strobe-hint">화면을 탭하면 즉시 멈춥니다</div>
+  <div class="strobe-hint" data-i18n="strobeHint">화면을 탭하면 즉시 멈춥니다</div>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="./vendor/qrcode.js"></script>
-<script src="./js/app.js?v=1"></script>
+<script src="./js/app.js?v=3"></script>
 </body>
 </html>
