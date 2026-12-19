@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="./icons/icon-16.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<link rel="stylesheet" href="./css/app.css?v=3">
+<link rel="stylesheet" href="./css/app.css?v=4">
 </head>
 <body>
 
@@ -88,11 +88,15 @@
     </div>
   </section>
 
-  <!-- ── 보내기 액션 (빠른 전송 · 사진 합본) ──────────────────── -->
-  <section class="photo-actions" aria-label="위치 보내기">
+  <!-- ── 보내기 액션 (링크 텍스트 · QR 카드 사진 · 현장 사진 합본) ── -->
+  <section class="photo-actions" aria-label="위치 보내기" data-i18n-aria="sendAria">
+    <button type="button" class="btn btn-link" id="btnLinkShare">
+      <span class="btn-ico" aria-hidden="true">🔗</span>
+      <span class="btn-txt"><b data-i18n="linkShareTitle">위치 링크+멘트 보내기</b><small data-i18n="linkShareSub">지도 링크·상황 멘트·시각·좌표를 텍스트로 바로 전송</small></span>
+    </button>
     <button type="button" class="btn btn-quick" id="btnQuickSend">
       <span class="btn-ico" aria-hidden="true">⚡</span>
-      <span class="btn-txt"><b data-i18n="quickTitle">사진 없이 위치+QR 바로 보내기</b><small data-i18n="quickSub">상황 멘트 + 시각·좌표·지도 링크 + QR 카드 즉시 공유</small></span>
+      <span class="btn-txt"><b data-i18n="quickTitle">QR 카드 사진 보내기</b><small data-i18n="quickSub">QR 카드 이미지 공유 + 지도 링크 자동 복사</small></span>
     </button>
     <button type="button" class="btn btn-photo" id="btnPhoto">
       <span class="btn-ico" aria-hidden="true">📷</span>
@@ -235,11 +239,12 @@
     <p class="sheet-file" id="previewName">sos_qr_00000000_000000.png</p>
     <div class="preview-wrap"><img id="previewImg" alt="현장 사진과 위치 QR 합본 미리보기" data-i18n-aria="previewImgAlt"></div>
     <p class="sheet-meta" id="previewMeta">1080×1440 PNG</p>
-    <p class="sheet-tip" id="previewTip" data-i18n="previewTip">카톡·갤러리에서 QR을 길게 누르면 바로 지도가 열려요. 공유 시 클릭 링크도 함께 전송돼요.</p>
+    <p class="sheet-tip" id="previewTip" data-i18n="previewTip">카톡·갤러리에서 QR을 길게 누르면 바로 지도가 열려요. 사진을 공유하면 지도 링크가 함께 복사돼요.</p>
     <div class="sheet-actions">
       <button type="button" class="btn btn-share" id="btnShare" data-i18n="btnShare">📤 공유하기</button>
       <button type="button" class="btn btn-download" id="btnDownload" data-i18n="btnDownload">⬇️ 다운로드</button>
     </div>
+    <button type="button" class="btn btn-copylink" id="btnPreviewCopy" data-i18n="btnPreviewCopy">📋 링크 복사</button>
     <button type="button" class="btn-ghost wide" data-close="previewModal" data-i18n="btnClose">닫기</button>
   </div>
 </div>
@@ -271,6 +276,6 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="./vendor/qrcode.js"></script>
-<script src="./js/app.js?v=3"></script>
+<script src="./js/app.js?v=4"></script>
 </body>
 </html>

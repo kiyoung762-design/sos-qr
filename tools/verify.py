@@ -10,7 +10,8 @@
 - 위급 상황 원터치 멘트 10종(선택·전환·재클릭 해제) → 보호자 SMS · 위치 링크 복사 · 공유 text · 합본/카드 PNG 반영
 - 지도 칩 3종(구글맵/카카오맵/네이버지도) 즉시 QR 재생성 + 실제 QR 디코딩(cv2 · zxingcpp)
 - 위치 변경 시 QR 자동 갱신 (watchPosition)
-- ⚡ 사진 없이 위치+QR 바로 보내기 (share 지원/미지원 양쪽)
+- 🔗 위치 링크+멘트 보내기(navigator.share(files 없이 text만) · 미지원 시 클립보드 복사) · ⚡ QR 카드 사진 보내기(공유 직전 클립보드 자동 복사 + 토스트) · 미리보기 모달 [📋 링크 복사] (share 지원/미지원 양쪽 · KO/EN/JA)
+- 캐시 버전 갱신 확인 (sw.js sosqr-shell-v4 · app.js?v=4 · app.css?v=4)
 - 현장 사진 + 위치 QR 합본: 1080×1440 · PNG 매직 바이트 · PIL verify · 합본 QR 디코딩 · 다운로드 · 공유
 - 좌표 QR 카드만: 카카오맵 한글 URL QR 디코딩
 - 보호자 비상 SMS(최대 3명 · localStorage · sms:번호?body=... 본문 최상단 상황 멘트) · 위치 링크 복사
@@ -372,12 +373,33 @@ def main():
             "() => document.getElementById('coordText').textContent.includes('35.190500, 126.824000')", timeout=8000)
         time.sleep(0.3)
 
-        # ── 5. ⚡ 사진 없이 위치+QR 바로 보내기 ────────────────────
+        # ── 5. 보내기 2버튼: 🔗 위치 링크+멘트 / ⚡ QR 카드 사진 ────────
         wait_toast_gone(page)
-        # (a) navigator.share 미지원(헤드리스) → QR 카드 미리보기 + 위치 링크 복사
-        check('빠른 전송 버튼 (사진 없이 위치+QR 바로 보내기) 첫 화면 표시',
+        MENT0 = SITUATIONS[0][0] + ' ' + SITUATIONS[0][1] + ' — ' + SITUATIONS[0][2]
+        bl = page.locator('#btnLinkShare').bounding_box()
+        bq = page.locator('#btnQuickSend').bounding_box()
+        check('🔗 위치 링크+멘트 보내기 · ⚡ QR 카드 사진 보내기 버튼 첫 화면(390×844) 표시',
+              page.locator('#btnLinkShare').is_visible() and
+              '위치 링크+멘트 보내기' in page.locator('#btnLinkShare').inner_text() and
               page.locator('#btnQuickSend').is_visible() and
-              '사진 없이 위치+QR 바로 보내기' in page.locator('#btnQuickSend').inner_text())
+              'QR 카드 사진 보내기' in page.locator('#btnQuickSend').inner_text() and
+              all(b and b['y'] >= 0 and b['y'] + b['height'] <= 844 for b in (bl, bq)),
+              f"link bottom={bl and round(bl['y'] + bl['height'])} / quick bottom={bq and round(bq['y'] + bq['height'])}")
+
+        # (a) navigator.share 미지원(헤드리스) → 🔗 링크+멘트: 클립보드 복사 + 토스트 (파일 없이 텍스트만)
+        page.evaluate("() => navigator.clipboard.writeText('')")
+        page.locator('#btnLinkShare').click()
+        time.sleep(0.35)
+        clip_l = page.evaluate("() => navigator.clipboard.readText()")
+        toast_l = page.locator('#toast').inner_text().strip()
+        check('🔗 위치 링크+멘트 보내기(share 미지원) — 클립보드 복사 + 토스트',
+              share_re(MENT0, URL_GOOGLE).match(clip_l) is not None and
+              toast_l == '위치 링크와 멘트를 복사했습니다 · 붙여넣어 보내세요' and
+              page.locator('#previewModal').is_hidden(),
+              (clip_l or toast_l).replace('\n', ' / ')[:120])
+        wait_toast_gone(page)
+
+        # (b) navigator.share 미지원(헤드리스) → ⚡ QR 카드 사진: 미리보기 + 위치 링크 복사 + [📋 링크 복사] 버튼
         page.locator('#btnQuickSend').click()
         page.wait_for_function("() => !document.getElementById('previewModal').hidden", timeout=20000)
         page.wait_for_function("() => document.getElementById('previewImg').naturalWidth > 0", timeout=8000)
@@ -386,23 +408,57 @@ def main():
         check('빠른 전송 — 좌표 QR 카드 미리보기 안내', '좌표 QR 카드' in info_q['meta'], info_q['meta'])
         clip_q = page.evaluate("() => navigator.clipboard.readText()")
         check('빠른 전송(share 미지원) — 위치 링크 복사 + 미리보기 안내',
-              share_re(SITUATIONS[0][0] + ' ' + SITUATIONS[0][1] + ' — ' + SITUATIONS[0][2], URL_GOOGLE).match(clip_q) is not None,
+              share_re(MENT0, URL_GOOGLE).match(clip_q) is not None,
               (clip_q or '').replace('\n', ' / ')[:120])
+        check('미리보기 모달 [📋 링크 복사] 버튼 표시',
+              page.locator('#btnPreviewCopy').is_visible() and
+              page.locator('#btnPreviewCopy').inner_text().strip() == '📋 링크 복사')
+        page.evaluate("() => navigator.clipboard.writeText('')")
+        page.locator('#btnPreviewCopy').click()
+        time.sleep(0.35)
+        clip_pc = page.evaluate("() => navigator.clipboard.readText()")
+        check('미리보기 [📋 링크 복사] — 지도 링크+멘트 클립보드 복사 + 토스트',
+              share_re(MENT0, URL_GOOGLE).match(clip_pc) is not None and
+              page.locator('#toast').inner_text().strip() == '위치 링크와 멘트를 복사했습니다 · 붙여넣어 보내세요',
+              (clip_pc or '').replace('\n', ' / ')[:120])
         wait_toast_gone(page)
         page.locator('#previewModal .btn-ghost.wide').click()
         page.wait_for_function("() => document.getElementById('previewModal').hidden", timeout=3000)
 
-        # (b) navigator.share 지원 → 사진 없이 즉시 공유(파일 + text)
+        # (c) navigator.share 지원 → 🔗 링크+멘트: files 없이 text만 전달 (카톡에서도 링크 그대로)
         stub_share(page)
-        page.locator('#btnQuickSend').click()
-        time.sleep(0.8)
+        page.evaluate("() => { window.__shareCalls = []; }")
+        page.locator('#btnLinkShare').click()
+        time.sleep(0.45)
         calls = page.evaluate("() => window.__shareCalls")
+        l_ok = (len(calls) == 1 and calls[0]['files'] == [] and
+                share_re(MENT0, URL_GOOGLE).match(calls[0]['text']) is not None and
+                calls[0]['title'] == '위급 위치 기록')
+        check('🔗 위치 링크+멘트 보내기 — navigator.share(files 없이 text만)',
+              l_ok, json.dumps(calls[:1], ensure_ascii=False)[:230])
+        check('🔗 링크+멘트 공유 성공 토스트', page.locator('#toast').inner_text().strip() == '위치 링크와 상황 멘트를 보냈습니다',
+              page.locator('#toast').inner_text().strip())
+        check('🔗 링크+멘트 공유 시 미리보기 모달 안 뜸', page.locator('#previewModal').is_hidden())
+        wait_toast_gone(page)
+
+        # (d) navigator.share 지원 → ⚡ QR 카드 사진: files+text + 공유 직전 클립보드 자동 복사
+        page.evaluate("() => { window.__shareCalls = []; navigator.clipboard.writeText(''); }")
+        page.locator('#btnQuickSend').click()
+        time.sleep(0.9)
+        calls = page.evaluate("() => window.__shareCalls")
+        clip_qs = page.evaluate("() => navigator.clipboard.readText()")
         q_ok = (len(calls) >= 1 and calls[0]['files'] and
                 re.match(r'^sos_qr_\d{8}_\d{6}\.png$', calls[0]['files'][0]['name']) and
                 calls[0]['files'][0]['type'] == 'image/png' and calls[0]['files'][0]['size'] > 50000 and
-                share_re(SITUATIONS[0][0] + ' ' + SITUATIONS[0][1] + ' — ' + SITUATIONS[0][2], URL_GOOGLE).match(calls[0]['text']) is not None)
-        check('⚡ 사진 없이 위치+QR 바로 보내기 — navigator.share(files+상황 멘트·지도 링크)',
+                share_re(MENT0, URL_GOOGLE).match(calls[0]['text']) is not None)
+        check('⚡ QR 카드 사진 보내기 — navigator.share(files+상황 멘트·지도 링크)',
               q_ok, json.dumps(calls[:1], ensure_ascii=False)[:230])
+        check('사진 공유 직전 지도 링크+멘트 클립보드 자동 복사',
+              share_re(MENT0, URL_GOOGLE).match(clip_qs) is not None,
+              (clip_qs or '').replace('\n', ' / ')[:120])
+        check('사진 공유 성공 토스트 — "지도 링크가 복사됐어요! 카톡에 붙여넣기 해 주세요"',
+              page.locator('#toast').inner_text().strip() == '지도 링크가 복사됐어요! 카톡에 붙여넣기 해 주세요',
+              page.locator('#toast').inner_text().strip())
         check('빠른 전송(share 성공) 시 미리보기 모달 안 뜸', page.locator('#previewModal').is_hidden())
 
         # ── 6. 현장 사진 + 위치 QR 합본 ────────────────────────────
@@ -416,7 +472,7 @@ def main():
         tip = page.locator('#previewTip').inner_text().strip()
         check('미리보기 QR·공유 링크 팁 한 줄',
               page.locator('#previewTip').is_visible() and
-              '카톡·갤러리에서 QR을 길게 누르면 바로 지도가 열려요. 공유 시 클릭 링크도 함께 전송돼요.' == tip, tip)
+              '카톡·갤러리에서 QR을 길게 누르면 바로 지도가 열려요. 사진을 공유하면 지도 링크가 함께 복사돼요.' == tip, tip)
 
         # 필수 스크린샷 ② 카드 미리보기 모달
         page.screenshot(path=os.path.join(SHOTDIR, 'sosqr-card-preview.png'))
@@ -437,16 +493,23 @@ def main():
         except Exception as e:
             check('다운로드 버튼', False, f'예외: {e}')
 
-        # 공유하기 → navigator.share 에 PNG File + 상황 멘트·지도 링크 text 전달
-        page.evaluate("() => { window.__shareCalls = []; }")
+        # 공유하기 → navigator.share 에 PNG File + 상황 멘트·지도 링크 text 전달 + 공유 직전 클립보드 자동 복사
+        page.evaluate("() => { window.__shareCalls = []; navigator.clipboard.writeText(''); }")
         page.locator('#btnShare').click()
-        time.sleep(0.4)
+        time.sleep(0.45)
         calls = page.evaluate("() => window.__shareCalls")
         s_ok = (len(calls) >= 1 and calls[0]['files'] and calls[0]['files'][0]['name'] == info['filename'] and
                 calls[0]['files'][0]['type'] == 'image/png' and calls[0]['files'][0]['size'] > 50000 and
                 share_re(SITUATIONS[0][0] + ' ' + SITUATIONS[0][1] + ' — ' + SITUATIONS[0][2], URL_GOOGLE).match(calls[0]['text']) is not None)
         check('공유하기 — PNG 파일 + 상황 멘트·클릭 지도 링크 text 동시 전달', s_ok,
               json.dumps(calls[:1], ensure_ascii=False)[:260])
+        clip_sh = page.evaluate("() => navigator.clipboard.readText()")
+        check('공유하기 — 지도 링크+멘트 클립보드 자동 복사 (카톡이 text를 버려도 붙여넣기 가능)',
+              share_re(SITUATIONS[0][0] + ' ' + SITUATIONS[0][1] + ' — ' + SITUATIONS[0][2], URL_GOOGLE).match(clip_sh) is not None,
+              (clip_sh or '').replace('\n', ' / ')[:120])
+        check('공유하기 성공 토스트 — "지도 링크가 복사됐어요! 카톡에 붙여넣기 해 주세요"',
+              page.locator('#toast').inner_text().strip() == '지도 링크가 복사됐어요! 카톡에 붙여넣기 해 주세요',
+              page.locator('#toast').inner_text().strip())
 
         page.locator('#previewModal .btn-ghost.wide').click()
         page.wait_for_function("() => document.getElementById('previewModal').hidden", timeout=3000)
@@ -689,6 +752,12 @@ def main():
         }""")
         check('외부 이미지/스크립트 API 0 (vendor 로컬 번들)', len(ext_assets) == 0 and
               page.evaluate("() => !!document.querySelector('script[src=\"./vendor/qrcode.js\"]')"), str(ext_assets))
+        sw_src = page.evaluate("""async () => { try { return await (await fetch('./sw.js', {cache:'no-store'})).text(); } catch (e) { return ''; } }""")
+        html_src = src_text.get('./index.html', '')
+        check('캐시 버전 갱신 (sosqr-shell-v4 · app.js?v=4 · app.css?v=4)',
+              'sosqr-shell-v4' in sw_src and 'js/app.js?v=4' in sw_src and 'css/app.css?v=4' in sw_src and
+              'js/app.js?v=4' in html_src and 'css/app.css?v=4' in html_src,
+              f"sw_v4={'sosqr-shell-v4' in sw_src} html_v4={html_src.count('?v=4')}")
 
         # ── 콘솔 오류 0 · pageerror 0 · HTTP 4xx/5xx 0 ─────────────
         check('콘솔 오류 0', len(console_errors) == 0, ' | '.join(console_errors[:3]))
@@ -830,6 +899,11 @@ def main():
                   en_chips == ['Google Maps'] and p4.locator('#mapNameText').inner_text().strip() == 'Google Maps',
                   str(en_chips))
             check_canvas_qr(p4, 'EN 구글맵', URL_GOOGLE)
+            en_link = p4.locator('#btnLinkShare').inner_text()
+            en_quick = p4.locator('#btnQuickSend').inner_text()
+            check('EN 보내기 2버튼 — 영어 라벨 (Send location link + message / Send QR card photo)',
+                  'Send location link + message' in en_link and 'Send QR card photo' in en_quick,
+                  (en_link + ' | ' + en_quick).replace('\n', ' / ')[:110])
             en_labels = [p4.locator('.sit-btn').nth(i).locator('.sit-label').inner_text().strip() for i in range(10)]
             check('EN 위급 상황 10종 — 영어 라벨', len(en_labels) == 10 and en_labels[0] == 'Injured · Emergency',
                   en_labels[0] + ' / ' + en_labels[9])
@@ -846,6 +920,15 @@ def main():
             check('EN 위치 링크 복사 문구 — 영어 상황 멘트', en_copy_re.match(en_copy) is not None, en_copy.replace('\n', ' / ')[:110])
             check('EN 공유 text — 영어 멘트·좌표·지도 링크', en_share_re.match(en_share) is not None, en_share.replace('\n', ' / ')[:130])
             wait_toast_gone(p4)
+            p4.evaluate("() => navigator.clipboard.writeText('')")
+            p4.locator('#btnLinkShare').click()
+            time.sleep(0.35)
+            en_clip = p4.evaluate("() => navigator.clipboard.readText()")
+            en_toast = p4.locator('#toast').inner_text().strip()
+            check('EN 🔗 위치 링크+멘트 보내기(share 미지원) — 영어 토스트 + 클립보드 복사',
+                  en_toast == 'Location link and message copied · paste to send' and
+                  en_share_re.match(en_clip) is not None, en_toast + ' / ' + (en_clip or '').replace('\n', ' / ')[:80])
+            wait_toast_gone(p4)
             body4 = p4.locator('body').inner_text()
             hangul4 = re.findall(r'[\uac00-\ud7a3]', body4 + p4.title())
             check('EN 모드 잔존 한글 0자', len(hangul4) == 0, ''.join(hangul4[:20]))
@@ -857,6 +940,12 @@ def main():
             time.sleep(0.4)
             info_en = check_composite(p4, 'EN 현장 사진 합본', URL_GOOGLE)
             check('EN 합본 안내 — 영어', info_en['meta'] == '1080×1440 PNG · Scene photo + location QR', info_en['meta'])
+            check('EN 미리보기 모달 [📋 Copy link] 버튼', p4.locator('#btnPreviewCopy').is_visible() and
+                  p4.locator('#btnPreviewCopy').inner_text().strip() == '📋 Copy link',
+                  p4.locator('#btnPreviewCopy').inner_text().strip())
+            modal_en = p4.locator('#previewModal').inner_text()
+            hangul_en_m = re.findall(r'[\uac00-\ud7a3]', modal_en)
+            check('EN 미리보기 모달 잔존 한글 0자', len(hangul_en_m) == 0, ''.join(hangul_en_m[:20]))
             p4.screenshot(path=os.path.join(SHOTDIR, 'sosqr-en-card.png'))
             p4.locator('#previewModal .btn-ghost.wide').click()
             p4.wait_for_function("() => document.getElementById('previewModal').hidden", timeout=3000)
@@ -929,6 +1018,11 @@ def main():
             check('JA 지도 칩 — Googleマップ만 (기본)',
                   ja_chips == ['Googleマップ'], str(ja_chips))
             check_canvas_qr(p5, 'JA 구글맵', URL_GOOGLE)
+            ja_link = p5.locator('#btnLinkShare').inner_text()
+            ja_quick = p5.locator('#btnQuickSend').inner_text()
+            check('JA 보내기 2버튼 — 일본어 라벨 (位置リンク＋メッセージを送る / QRカード写真を送る)',
+                  '位置リンク＋メッセージを送る' in ja_link and 'QRカード写真を送る' in ja_quick,
+                  (ja_link + ' | ' + ja_quick).replace('\n', ' / ')[:110])
             ja_labels = [p5.locator('.sit-btn').nth(i).locator('.sit-label').inner_text().strip() for i in range(10)]
             check('JA 위급 상황 10종 — 일본어 라벨', len(ja_labels) == 10 and ja_labels[0] == 'けが・救急',
                   ja_labels[0] + ' / ' + ja_labels[9])
@@ -945,6 +1039,15 @@ def main():
             check('JA 위치 링크 복사 문구 — 일본어 상황 멘트', ja_copy_re.match(ja_copy) is not None, ja_copy.replace('\n', ' / ')[:110])
             check('JA 공유 text — 일본어 멘트·좌표·지도 링크', ja_share_re.match(ja_share) is not None, ja_share.replace('\n', ' / ')[:130])
             wait_toast_gone(p5)
+            p5.evaluate("() => navigator.clipboard.writeText('')")
+            p5.locator('#btnLinkShare').click()
+            time.sleep(0.35)
+            ja_clip = p5.evaluate("() => navigator.clipboard.readText()")
+            ja_toast = p5.locator('#toast').inner_text().strip()
+            check('JA 🔗 위치 링크+멘트 보내기(share 미지원) — 일본어 토스트 + 클립보드 복사',
+                  ja_toast == '位置リンクとメッセージをコピーしました・貼り付けて送信' and
+                  ja_share_re.match(ja_clip) is not None, ja_toast + ' / ' + (ja_clip or '').replace('\n', ' / ')[:80])
+            wait_toast_gone(p5)
             body5 = p5.locator('body').inner_text()
             hangul5 = re.findall(r'[\uac00-\ud7a3]', body5 + p5.title())
             check('JA 모드 잔존 한글 0자', len(hangul5) == 0, ''.join(hangul5[:20]))
@@ -956,6 +1059,12 @@ def main():
             time.sleep(0.4)
             info_ja = check_composite(p5, 'JA 현장 사진 합본', URL_GOOGLE)
             check('JA 합본 안내 — 일본어', info_ja['meta'] == '1080×1440 PNG・現場写真＋位置QR合成', info_ja['meta'])
+            check('JA 미리보기 모달 [📋 リンクをコピー] 버튼', p5.locator('#btnPreviewCopy').is_visible() and
+                  p5.locator('#btnPreviewCopy').inner_text().strip() == '📋 リンクをコピー',
+                  p5.locator('#btnPreviewCopy').inner_text().strip())
+            modal_ja = p5.locator('#previewModal').inner_text()
+            hangul_ja_m = re.findall(r'[\uac00-\ud7a3]', modal_ja)
+            check('JA 미리보기 모달 잔존 한글 0자', len(hangul_ja_m) == 0, ''.join(hangul_ja_m[:20]))
             p5.screenshot(path=os.path.join(SHOTDIR, 'sosqr-ja-card.png'))
             p5.locator('#previewModal .btn-ghost.wide').click()
             p5.wait_for_function("() => document.getElementById('previewModal').hidden", timeout=3000)

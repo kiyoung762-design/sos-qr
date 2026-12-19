@@ -38,8 +38,11 @@
       urlPlaceholder: '위치를 받으면 지도 링크가 여기에 표시됩니다',
       mapGoogle: '구글맵', mapKakao: '카카오맵', mapNaver: '네이버지도', mapKakaoNavi: '카카오내비',
       mapChipsAria: '지도 앱 선택',
-      quickTitle: '사진 없이 위치+QR 바로 보내기',
-      quickSub: '상황 멘트 + 시각·좌표·지도 링크 + QR 카드 즉시 공유',
+      sendAria: '위치 보내기',
+      linkShareTitle: '위치 링크+멘트 보내기',
+      linkShareSub: '지도 링크·상황 멘트·시각·좌표를 텍스트로 바로 전송',
+      quickTitle: 'QR 카드 사진 보내기',
+      quickSub: 'QR 카드 이미지 공유 + 지도 링크 자동 복사',
       photoTitle: '현장 사진 + 위치 QR 합본 만들기',
       photoSub: '사진 한 장으로 위치·시각·QR이 박힌 이미지',
       btnAlbum: '🖼️ 앨범에서 고르기',
@@ -75,7 +78,8 @@
       btnIntroSave: '저장하고 시작', btnIntroSkip: '나중에 하기 (바로 쓰기)',
       introMeta: '등록하지 않아도 119·112 전화와 위치 QR은 지금 바로 쓸 수 있습니다.',
       previewTitle: '저장 준비 완료', previewCloseAria: '닫기', previewImgAlt: '현장 사진과 위치 QR 합본 미리보기',
-      previewTip: '카톡·갤러리에서 QR을 길게 누르면 바로 지도가 열려요. 공유 시 클릭 링크도 함께 전송돼요.',
+      previewTip: '카톡·갤러리에서 QR을 길게 누르면 바로 지도가 열려요. 사진을 공유하면 지도 링크가 함께 복사돼요.',
+      btnPreviewCopy: '📋 링크 복사',
       btnShare: '📤 공유하기', btnDownload: '⬇️ 다운로드', btnClose: '닫기',
       previewMetaPhoto: '1080×1440 PNG · 현장 사진 + 위치 QR 합본',
       previewMetaCard: '1080×1440 PNG · 좌표 QR 카드',
@@ -108,6 +112,9 @@
       toastShareUnsupported: '공유를 지원하지 않아 다운로드로 저장합니다',
       toastQuickPreviewCopied: 'QR 카드 미리보기 · 위치 링크를 복사했습니다',
       toastQuickPreviewOnly: 'QR 카드 미리보기를 열었습니다',
+      toastLinkShared: '위치 링크와 상황 멘트를 보냈습니다',
+      toastLinkCopied: '위치 링크와 멘트를 복사했습니다 · 붙여넣어 보내세요',
+      toastShareLinkCopied: '지도 링크가 복사됐어요! 카톡에 붙여넣기 해 주세요',
       toastImageFail: '이미지 생성에 실패했습니다 · 다시 시도해 주세요',
       toastPhotoUnreadable: '사진을 읽을 수 없습니다 · 다른 사진을 선택해 주세요',
       toastPickImage: '사진 파일을 선택해 주세요',
@@ -144,8 +151,11 @@
       urlPlaceholder: 'The map link appears here once location is ready',
       mapGoogle: 'Google Maps', mapKakao: 'Kakao Map', mapNaver: 'Naver Map', mapKakaoNavi: 'Kakao Navi',
       mapChipsAria: 'Choose map app',
-      quickTitle: 'Send location + QR now (no photo)',
-      quickSub: 'Situation message + time, coordinates, map link + QR card',
+      sendAria: 'Send location',
+      linkShareTitle: 'Send location link + message',
+      linkShareSub: 'Map link, message, time and coordinates sent as text',
+      quickTitle: 'Send QR card photo',
+      quickSub: 'Share the QR card image + map link auto-copied',
       photoTitle: 'Make scene photo + location QR card',
       photoSub: 'One photo with location, time and QR stamped on',
       btnAlbum: '🖼️ Pick from album',
@@ -181,7 +191,8 @@
       btnIntroSave: 'Save and start', btnIntroSkip: 'Later (use right now)',
       introMeta: 'You can still call 911 and use the location QR right now without saving.',
       previewTitle: 'Ready to save', previewCloseAria: 'Close', previewImgAlt: 'Preview of the scene photo and location QR card',
-      previewTip: 'In KakaoTalk or your gallery, long-press the QR to open the map. Sharing also sends a tappable link.',
+      previewTip: 'In KakaoTalk or your gallery, long-press the QR to open the map. Sharing the photo also copies the map link.',
+      btnPreviewCopy: '📋 Copy link',
       btnShare: '📤 Share', btnDownload: '⬇️ Download', btnClose: 'Close',
       previewMetaPhoto: '1080×1440 PNG · Scene photo + location QR',
       previewMetaCard: '1080×1440 PNG · Location QR card',
@@ -214,6 +225,9 @@
       toastShareUnsupported: 'Sharing not supported · saving as download',
       toastQuickPreviewCopied: 'QR card ready · location link copied',
       toastQuickPreviewOnly: 'Opened QR card preview',
+      toastLinkShared: 'Location link and message sent',
+      toastLinkCopied: 'Location link and message copied · paste to send',
+      toastShareLinkCopied: 'Map link copied! Paste it into KakaoTalk or any chat',
       toastImageFail: 'Image generation failed · please try again',
       toastPhotoUnreadable: "Can't read this photo · choose another",
       toastPickImage: 'Please choose a photo file',
@@ -250,8 +264,11 @@
       urlPlaceholder: '位置を取得すると地図リンクがここに表示されます',
       mapGoogle: 'Googleマップ', mapKakao: 'Kakaoマップ', mapNaver: 'Naverマップ', mapKakaoNavi: 'Kakaoナビ',
       mapChipsAria: '地図アプリを選択',
-      quickTitle: '写真なしで位置＋QRを今すぐ送る',
-      quickSub: '状況メッセージ＋時刻・座標・地図リンク＋QRカードを即送信',
+      sendAria: '位置を送る',
+      linkShareTitle: '位置リンク＋メッセージを送る',
+      linkShareSub: '地図リンク・メッセージ・時刻・座標をテキストで送信',
+      quickTitle: 'QRカード写真を送る',
+      quickSub: 'QRカード画像を共有＋地図リンクを自動コピー',
       photoTitle: '現場写真＋位置QRの合成画像を作る',
       photoSub: '写真1枚で位置・時刻・QR入りの画像',
       btnAlbum: '🖼️ アルバムから選ぶ',
@@ -287,7 +304,8 @@
       btnIntroSave: '保存して開始', btnIntroSkip: 'あとで（今すぐ使う）',
       introMeta: '登録しなくても119・110への通報と位置QRは今すぐ使えます。',
       previewTitle: '保存の準備完了', previewCloseAria: '閉じる', previewImgAlt: '現場写真と位置QRの合成プレビュー',
-      previewTip: 'KakaoTalkやギャラリーでQRを長押しすると地図が開きます。共有時はタップできるリンクも一緒に送られます。',
+      previewTip: 'KakaoTalkやギャラリーでQRを長押しすると地図が開きます。写真を共有すると地図リンクもコピーされます。',
+      btnPreviewCopy: '📋 リンクをコピー',
       btnShare: '📤 共有', btnDownload: '⬇️ ダウンロード', btnClose: '閉じる',
       previewMetaPhoto: '1080×1440 PNG・現場写真＋位置QR合成',
       previewMetaCard: '1080×1440 PNG・座標QRカード',
@@ -320,6 +338,9 @@
       toastShareUnsupported: '共有に非対応のためダウンロードします',
       toastQuickPreviewCopied: 'QRカード準備完了・位置リンクをコピーしました',
       toastQuickPreviewOnly: 'QRカードのプレビューを開きました',
+      toastLinkShared: '位置リンクとメッセージを送りました',
+      toastLinkCopied: '位置リンクとメッセージをコピーしました・貼り付けて送信',
+      toastShareLinkCopied: '地図リンクをコピーしました！KakaoTalkに貼り付けて送ってください',
       toastImageFail: '画像の作成に失敗しました・もう一度お試しください',
       toastPhotoUnreadable: '写真を読み込めません・別の写真を選んでください',
       toastPickImage: '写真ファイルを選択してください',
@@ -1379,7 +1400,51 @@
     });
   }
 
-  // ⚡ 사진 없이 위치+QR 카드 PNG 를 즉시 공유 (미지원 시 미리보기 + 링크 복사)
+  // 🔗 위치 링크+상황 멘트를 텍스트만으로 즉시 공유 (files 없음 — 카톡·문자에서도 지도 링크가 그대로 전달)
+  function shareTextPayload(text) {
+    var p;
+    try { p = navigator.share({ title: t('canvasTitle'), text: text }); } catch (e) { p = Promise.reject(e); }
+    return p.then(function () {
+      toast(t('toastLinkShared'));
+      return 'shared';
+    }, function (err) {
+      if (err && err.name === 'AbortError') return 'abort'; // 사용자가 취소
+      return copyText(text).then(function (ok) {
+        toast(ok ? t('toastLinkCopied') : t('toastCopyFailed'));
+        return ok ? 'copied' : 'failed';
+      });
+    });
+  }
+
+  // 사진(QR 카드·합본 PNG) 공유 — 안드로이드 카톡 등은 files와 함께 보낸 text(지도 링크)를 버리는 경우가 있어
+  // 공유 호출 직전(같은 유저 제스처 안)에 지도 링크+멘트를 클립보드에 자동으로 복사해 둔다.
+  function shareFileWithClipboard(payload, text) {
+    var clipP = copyText(text);
+    var p;
+    try { p = navigator.share(payload); } catch (e) { p = Promise.reject(e); }
+    return p.then(function () {
+      return clipP.then(function (ok) {
+        toast(ok ? t('toastShareLinkCopied') : t('toastShareOpened'));
+      }, function () {
+        toast(t('toastShareOpened'));
+      });
+    }, function (err) {
+      clipP.catch(function () {});
+      return Promise.reject(err);
+    });
+  }
+
+  function shareLinkOnly() {
+    if (!ensureLocationForComposite()) return;
+    var text = buildShareText();
+    if (navigator.share) return shareTextPayload(text);
+    // navigator.share 미지원 → 클립보드 복사 + 토스트
+    return copyText(text).then(function (ok) {
+      toast(ok ? t('toastLinkCopied') : t('toastCopyFailed'));
+    });
+  }
+
+  // ⚡ QR 카드 PNG 를 즉시 공유 (미지원 시 미리보기 + 링크 복사)
   function quickSend() {
     if (!ensureLocationForComposite()) return;
     makeCompositeData(buildCardCanvas(), 'card').then(function (c) {
@@ -1392,22 +1457,23 @@
           try { canFile = navigator.canShare({ files: [file] }); } catch (e) { canFile = false; }
         }
         setLastComposite(c);
-        var payload = canFile
-          ? { files: [file], title: t('canvasTitle'), text: text }
-          : { title: t('canvasTitle'), text: text };
-        return navigator.share(payload).then(function () {
-          toast(t('toastShareOpened'));
-        }, function (err) {
-          if (err && err.name === 'AbortError') return; // 사용자가 취소
-          presentPreview(c);
-          return copyText(buildShareText()).then(function (ok) {
-            toast(ok ? t('toastQuickPreviewCopied') : t('toastQuickPreviewOnly'));
+        if (canFile) {
+          return shareFileWithClipboard({ files: [file], title: t('canvasTitle'), text: text }, text).then(function () {}, function (err) {
+            if (err && err.name === 'AbortError') return; // 사용자가 취소
+            presentPreview(c);
+            return copyText(text).then(function (ok) {
+              toast(ok ? t('toastQuickPreviewCopied') : t('toastQuickPreviewOnly'));
+            });
           });
+        }
+        // 파일 공유를 지원하지 않는 브라우저 → 텍스트로만 공유
+        return shareTextPayload(text).then(function (out) {
+          if (out === 'failed') presentPreview(c);
         });
       }
       // navigator.share 미지원 → QR 카드 미리보기 + 위치 링크 복사 + SMS 안내
       presentPreview(c);
-      return copyText(buildShareText()).then(function (ok) {
+      return copyText(text).then(function (ok) {
         toast(ok ? t('toastQuickPreviewCopied') : t('toastQuickPreviewOnly'));
       });
     }).catch(function () {
@@ -1445,16 +1511,17 @@
       if (file && navigator.canShare) {
         try { canFile = navigator.canShare({ files: [file] }); } catch (e) { canFile = false; }
       }
-      // PNG(QR 포함)와 함께 text에도 상황 멘트·클릭 가능한 지도 링크·좌표·시각을 전달
-      var payload = canFile
-        ? { files: [file], title: t('canvasTitle'), text: body }
-        : { title: t('canvasTitle'), text: body };
-      return navigator.share(payload).then(function () { return true; }, function (e) {
-        if (e && e.name === 'AbortError') return false; // 사용자가 취소
-        toast(t('toastShareCancelErr'));
-        downloadLast();
-        return false;
-      });
+      // PNG(QR 포함)와 함께 text에도 상황 멘트·클릭 가능한 지도 링크·좌표·시각을 전달.
+      // 카톡 등이 files와 함께 온 text를 버려도 공유 직전 클립보드에 자동 복사해 둔다.
+      if (canFile) {
+        return shareFileWithClipboard({ files: [file], title: t('canvasTitle'), text: body }, body).then(function () { return true; }, function (e) {
+          if (e && e.name === 'AbortError') return false; // 사용자가 취소
+          toast(t('toastShareCancelErr'));
+          downloadLast();
+          return false;
+        });
+      }
+      return shareTextPayload(body).then(function (out) { return out === 'shared'; });
     }
     toast(t('toastShareUnsupported'));
     downloadLast();
@@ -1632,7 +1699,10 @@
       });
     }
 
-    // ⚡ 사진 없이 위치+QR 바로 보내기
+    // 🔗 위치 링크+멘트 보내기 (파일 없이 텍스트만 공유)
+    $('btnLinkShare').addEventListener('click', function () { shareLinkOnly(); });
+
+    // ⚡ QR 카드 사진 보내기
     $('btnQuickSend').addEventListener('click', function () { quickSend(); });
 
     // 위급 상황 원터치 멘트 10종 (재클릭 시 해제 · 언제든 전환)
@@ -1682,6 +1752,12 @@
     // 미리보기 모달 버튼
     $('btnDownload').addEventListener('click', downloadLast);
     $('btnShare').addEventListener('click', shareLast);
+    $('btnPreviewCopy').addEventListener('click', function () {
+      if (state.lat === null) { toast(t('toastNeedLocationShort')); return; }
+      copyText(buildShareText()).then(function (ok) {
+        toast(ok ? t('toastLinkCopied') : t('toastCopyFailed'));
+      });
+    });
     document.addEventListener('click', function (ev) {
       var tEl = ev.target && ev.target.closest ? ev.target.closest('[data-close]') : null;
       if (!tEl) return;
@@ -1801,7 +1877,7 @@
 
   // 테스트·확장용 읽기 전용 인터페이스
   window.SOSQR = {
-    version: '1.2.0',
+    version: '1.3.0',
     getLang: function () { return lang; },
     setLang: function (next) { setLang(next, true); },
     situations: function () { return situations(); },
