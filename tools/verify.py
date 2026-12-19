@@ -236,6 +236,10 @@ def main():
         time.sleep(0.4)
         info = check_composite(page, '현장 사진 합본', URL_GOOGLE)
         check('합본 미리보기 안내', '1080×1440' in info['meta'] and '현장 사진 + 위치 QR 합본' in info['meta'], info['meta'])
+        tip = page.locator('#previewTip').inner_text().strip()
+        check('미리보기 QR·공유 링크 팁 한 줄',
+              page.locator('#previewTip').is_visible() and
+              '카톡·갤러리에서 QR을 길게 누르면 바로 지도가 열려요. 공유 시 클릭 링크도 함께 전송돼요.' == tip, tip)
 
         # 필수 스크린샷 ② 카드 미리보기 모달
         page.screenshot(path=os.path.join(SHOTDIR, 'sosqr-card-preview.png'))
@@ -271,11 +275,14 @@ def main():
         page.locator('#btnShare').click()
         time.sleep(0.35)
         calls = page.evaluate("() => window.__shareCalls")
+        stext = calls[0]['text'] if calls else ''
+        exp_share = ('🚨 긴급 위치 기록\n시각: ' + re.search(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}', stext).group(0) +
+                     '\n좌표: 35.190500, 126.824000 (±15m)\n지도 바로 열기: ' + URL_GOOGLE) if re.search(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}', stext) else ''
         share_ok = (bool(calls) and calls[0]['files'] and calls[0]['files'][0]['name'] == info['filename'] and
                     calls[0]['files'][0]['type'] == 'image/png' and calls[0]['files'][0]['size'] > 50000 and
-                    '긴급 도움 요청!' in calls[0]['text'])
-        check('공유하기 — navigator.share 로 PNG 파일 · 긴급 문구 전달', share_ok,
-              json.dumps(calls[:1], ensure_ascii=False)[:180])
+                    stext == exp_share)
+        check('공유하기 — PNG 파일 + 클릭 가능한 지도 링크·좌표·시각 text 동시 전달', share_ok,
+              json.dumps(calls[:1], ensure_ascii=False)[:260])
 
         page.locator('#previewModal .btn-ghost.wide').click()
         page.wait_for_function("() => document.getElementById('previewModal').hidden", timeout=3000)

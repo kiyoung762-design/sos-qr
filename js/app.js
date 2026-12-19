@@ -67,6 +67,14 @@
     return '긴급 도움 요청! 현재 위치(' + fmtAcc(acc) + '): ' +
       buildMapUrl(lat, lng, mapKey) + ' / 시각: ' + time;
   }
+  // 공유(navigator.share)용 문구 — PNG와 함께 클릭 가능한 지도 링크·좌표·시각을 함께 보낸다
+  function buildShareText() {
+    if (state.lat === null) return '';
+    return '🚨 긴급 위치 기록\n' +
+      '시각: ' + fmtDateTime(new Date()) + '\n' +
+      '좌표: ' + coordStr(state.lat, state.lng) + ' (' + fmtAcc(state.acc) + ')\n' +
+      '지도 바로 열기: ' + currentUrl();
+  }
 
   /* ── 토스트 ─────────────────────────────────────────────── */
   function toast(msg) {
@@ -730,7 +738,7 @@
   function shareLast() {
     var c = lastComposite;
     if (!c) return;
-    var body = currentSmsBody();
+    var body = buildShareText();
     if (navigator.share) {
       var file = null;
       try { file = new File([c.blob], c.filename, { type: 'image/png' }); } catch (e) {}
@@ -738,6 +746,7 @@
       if (file && navigator.canShare) {
         try { canFile = navigator.canShare({ files: [file] }); } catch (e) { canFile = false; }
       }
+      // PNG(QR 포함)와 함께 text에도 클릭 가능한 지도 링크·좌표·시각을 전달
       var payload = canFile
         ? { files: [file], title: '위급 위치 기록', text: body }
         : { title: '위급 위치 기록', text: body };
@@ -1020,6 +1029,7 @@
     version: '1.0.0',
     mapUrl: buildMapUrl,
     smsBody: buildSmsBody,
+    shareText: buildShareText,
     getState: function () {
       return {
         lat: state.lat, lng: state.lng, acc: state.acc,
