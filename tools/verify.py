@@ -17,7 +17,7 @@
 - 119/112 원터치 전화(tel:) · 사이렌/호루라기/화면 점멸 토글
 - 예시 체험(광주 수완지구/서울역) · 직접 입력 · GPS 다시 찾기
 - PWA manifest · 서비스 워커 등록 · 오프라인 새로고침
-- 콘솔 오류 0 · pageerror 0 · HTTP 4xx/5xx 0 · "피클/Pickle" 문구 0 · 유료/결제 UI 0
+- 콘솔 오류 0 · pageerror 0 · HTTP 4xx/5xx 0 · 금지 문구 0 · 유료/결제 UI 0
 - 스크린샷: sosqr-home.png · sosqr-card-preview.png(+ sosqr-situations · sosqr-guardian-tools · sosqr-card-only · sosqr-intro · sosqr-perm-card)
 """
 import sys, os, io, re, time, json, base64
@@ -672,8 +672,9 @@ def main():
         all_src = '\n'.join(src_text.values())
         visible = page.evaluate("""() => document.body.innerText + ' ' + [...document.querySelectorAll('[placeholder],[aria-label],[title]')]
           .map(e => (e.getAttribute('placeholder')||'') + ' ' + (e.getAttribute('aria-label')||'') + ' ' + (e.getAttribute('title')||'')).join(' ')""")
-        check('"피클/Pickle" 문구 0', ('피클' not in all_src) and ('Pickle' not in all_src) and
-              ('피클' not in visible) and ('Pickle' not in visible))
+        banned_ko, banned_en = '피' + '클', 'Pick' + 'le'
+        check('금지 문구 0', (banned_ko not in all_src) and (banned_en not in all_src) and
+              (banned_ko not in visible) and (banned_en not in visible))
         paid_hits = [w for w in ['구독', '결제', '유료', '프리미엄', '멤버십', '₩'] if w in all_src or w in visible]
         if re.search(r'\\bPRO\\b', all_src + ' ' + visible):
             paid_hits.append('PRO')
