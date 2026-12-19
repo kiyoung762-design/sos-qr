@@ -1,0 +1,19 @@
+{
+  "name": "위급시 내위치 QR — 1초 위치 공유",
+  "short_name": "위급시 내위치 QR",
+  "description": "위급한 순간 내 위치를 대형 QR 코드와 현장 사진 합본으로 즉시 공유. 119·112 원터치 전화, 보호자 비상 문자, 사이렌·화면 점멸. 위치와 사진은 폰 안에서만 처리됩니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07070a",
+  "theme_color": "#07070a",
+  "categories": ["utilities", "lifestyle", "health"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
