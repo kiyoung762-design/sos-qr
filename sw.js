@@ -1,12 +1,12 @@
-/* 위급시 내위치 QR 서비스 워커 — 앱 껍데기와 로컬 QR 라이브러리를 캐시해
+/* 위급시 내위치 링크 서비스 워커 — 앱 껍데기와 로컬 QR 라이브러리를 캐시해
    오프라인(지하·산간)에서도 앱이 열리고 QR이 생성된다.
    위치·사진은 이 기기의 브라우저 안에서만 처리되고 서버로 보내지 않는다. */
-const CACHE = 'sosqr-shell-v4';
+const CACHE = 'sosqr-shell-v5';
 const FILES = [
   './',
   './index.html',
-  './css/app.css?v=4',
-  './js/app.js?v=4',
+  './css/app.css?v=5',
+  './js/app.js?v=5',
   './vendor/qrcode.js',
   './manifest.json',
   './icons/icon-192.png',

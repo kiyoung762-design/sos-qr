@@ -1,25 +1,22 @@
 #!/usr/bin/env python3
-"""위급시 내위치 QR 라이브 검증 — Playwright (390×844 · GPS 모킹 · QR 실제 디코딩)
+"""위급시 내위치 링크 라이브 검증 — Playwright (390×844 · GPS 모킹 · QR 실제 디코딩)
 
     python3 tools/verify.py https://kiyoung762-design.github.io/sos-qr/ /workspace/downloads [현장사진.jpg]
 
-검증 항목
-- 첫 실행 「비상 연락처 먼저 등록」 비차단 안내(나중에 하기 가능 · 1회만) + 저장하고 시작(새 컨텍스트)
-- 위치 권한 거부 시 상단 빨간 안내 카드 + 「위치 다시 요청」 (권한 없는 새 컨텍스트)
-- 상단 안전 고지 · 실시간 GPS(모킹 35.1905, 126.8240 · ±15m) · 시각 실시간 · 대형 QR
+검증 항목 (v5 — 「위급시 내위치 링크」 첫 화면 초간단 리뉴얼)
+- 앱 이름 「위급시 내위치 링크」 (title · h1 · manifest · canvasAppName) · EN SOS My Location Link · JA 緊急・現在地リンク
+- 첫 화면(390×844) 초간단: 스크롤 0 · 내 위치 링크 + 좌표 요약 + 정확도 배지 + ↻ 갱신 · 내 위치 링크+멘트 보내기 · 📋 링크 복사 · 119·112·보호자 · 📷 현장 사진 합본 · QR 보기 · 버튼 14개 이하
+- 하단 2탭: 🚨 긴급 전송 / 🧰 도구·QR — QR 코드·사진 합본·상황 10종·지도 4종·보호자·사이렌·예시 모두 도구·QR 탭에 100% 보존 (QR 보기 버튼 탭 이동)
+- 위치 힌트 원터치 칩: 장소 4종(건물/야외·산/도로/물가) → 건물 선택 시 층수 7종 펼침 · [위치: 건물 · 6~10층] 공유·복사 자동 포함 · 다시 누르면 해제
+- 고도: coords.altitude·altitudeAccuracy 실숫자일 때만 「고도 약 54m (±8m · 참고용)」 표시·공유·복사 / null이면 숨김
+- 첫 실행 비상 연락처 안내(나중에 하기 가능) · 위치 권한 거부 카드 · 실시간 GPS(모킹) · 시각 실시간
 - 위급 상황 원터치 멘트 10종(선택·전환·재클릭 해제) → 보호자 SMS · 위치 링크 복사 · 공유 text · 합본/카드 PNG 반영
-- 지도 칩 3종(구글맵/카카오맵/네이버지도) 즉시 QR 재생성 + 실제 QR 디코딩(cv2 · zxingcpp)
-- 위치 변경 시 QR 자동 갱신 (watchPosition)
-- 🔗 위치 링크+멘트 보내기(navigator.share(files 없이 text만) · 미지원 시 클립보드 복사) · ⚡ QR 카드 사진 보내기(공유 직전 클립보드 자동 복사 + 토스트) · 미리보기 모달 [📋 링크 복사] (share 지원/미지원 양쪽 · KO/EN/JA)
-- 캐시 버전 갱신 확인 (sw.js sosqr-shell-v4 · app.js?v=4 · app.css?v=4)
-- 현장 사진 + 위치 QR 합본: 1080×1440 · PNG 매직 바이트 · PIL verify · 합본 QR 디코딩 · 다운로드 · 공유
-- 좌표 QR 카드만: 카카오맵 한글 URL QR 디코딩
-- 보호자 비상 SMS(최대 3명 · localStorage · sms:번호?body=... 본문 최상단 상황 멘트) · 위치 링크 복사
-- 119/112 원터치 전화(tel:) · 사이렌/호루라기/화면 점멸 토글
-- 예시 체험(광주 수완지구/서울역) · 직접 입력 · GPS 다시 찾기
-- PWA manifest · 서비스 워커 등록 · 오프라인 새로고침
-- 콘솔 오류 0 · pageerror 0 · HTTP 4xx/5xx 0 · 금지 문구 0 · 유료/결제 UI 0
-- 스크린샷: sosqr-home.png · sosqr-card-preview.png(+ sosqr-situations · sosqr-guardian-tools · sosqr-card-only · sosqr-intro · sosqr-perm-card)
+- 지도 칩 3종+카카오내비 즉시 QR 재생성 + 실제 QR 디코딩(cv2 · zxingcpp) · 위치 변경 시 QR 자동 갱신
+- 🔗 내 위치 링크+멘트 보내기(텍스트 전용 공유) · ⚡ QR 카드 사진 보내기(공유 직전 클립보드 자동 복사) · 미리보기 모달 [📋 링크 복사]
+- 캐시 버전 갱신 (sw.js sosqr-shell-v5 · app.js?v=5 · app.css?v=5)
+- 현장 사진 + 위치 QR 합본 / 좌표 QR 카드만 / 보호자 비상 SMS / 119·112·보호자 전화 / 사이렌·호루라기·점멸 / 예시·직접 입력 / GPS 다시 찾기
+- PWA manifest · 서비스 워커 · 오프라인 새로고침 · EN(911) · JA(119·110) · 잔존 한글 0자 · 콘솔 오류 0 · 유료 UI 0 · 금지 문구 0
+- 스크린샷: sosqr-v5-home.png · sosqr-v5-tools.png · sosqr-v5-en.png (+ sosqr-home.png · sosqr-card-preview.png · sosqr-situations.png · sosqr-guardian-tools.png · sosqr-card-only.png · sosqr-intro.png · sosqr-perm-card.png · sosqr-en.png · sosqr-en-card.png · sosqr-ja.png · sosqr-ja-card.png)
 """
 import sys, os, io, re, time, json, base64
 from urllib.parse import unquote
@@ -159,6 +156,34 @@ def check_composite(page, label, expected_url):
     return info
 
 
+def show_tools(page):
+    """도구·QR 탭 열기 (이미 열려 있으면 그대로)."""
+    if page.locator('#panelTools').is_hidden():
+        page.locator('#tabTools').click()
+        page.wait_for_function("() => !document.getElementById('panelTools').hidden", timeout=3000)
+        time.sleep(0.25)
+
+
+def show_send(page):
+    """긴급 전송(첫 화면) 탭 열기 (이미 열려 있으면 그대로)."""
+    if page.locator('#panelSend').is_hidden():
+        page.locator('#tabSend').click()
+        page.wait_for_function("() => !document.getElementById('panelSend').hidden", timeout=3000)
+        time.sleep(0.25)
+
+
+def ui_hangul(page):
+    """KO/EN/JA 잔존 한글 검사 — 두 탭의 화면 텍스트 + title + placeholder/aria-label/title 속성 전체."""
+    show_send(page)
+    t1 = page.locator('body').inner_text()
+    show_tools(page)
+    t2 = page.locator('body').inner_text()
+    attrs = page.evaluate("""() => [...document.querySelectorAll('[placeholder],[aria-label],[title]')]
+      .map(e => (e.getAttribute('placeholder')||'') + ' ' + (e.getAttribute('aria-label')||'') + ' ' + (e.getAttribute('title')||'')).join(' ')""")
+    show_send(page)
+    return re.findall(r'[\uac00-\ud7a3]', t1 + ' ' + t2 + ' ' + attrs + ' ' + page.title())
+
+
 def sms_re(ment, url, acc=ACC):
     return re.compile(r'^' + re.escape(ment) + r'\n현재 위치\(±' + str(acc) + r'm\): ' + re.escape(url) +
                       r' / 시각: \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$')
@@ -257,22 +282,118 @@ def main():
         time.sleep(1.15)
         t2 = page.locator('#timeText').inner_text().strip()
         check('시각 실시간 갱신(1초)', t1 != t2, f'{t1} → {t2}')
-        check('대형 위치 QR 표시', 'has-qr' in (page.locator('#qrBox').get_attribute('class') or '') and
-              page.locator('#qrCanvas').is_visible())
+        # ── 1b. 첫 화면 초간단 리뉴얼 — "QR보다 링크가 주인공" ─────────
+        show_send(page)
+        check('앱 이름 「위급시 내위치 링크」 (title · h1)',
+              '위급시 내위치 링크' in page.title() and
+              page.locator('.brand h1').inner_text().strip() == '위급시 내위치 링크',
+              page.title() + ' / ' + page.locator('.brand h1').inner_text().strip())
+        check('첫 화면 주인공 — 「내 위치 링크」 라벨 + 링크 표시',
+              page.locator('.hero-link-label').is_visible() and
+              '내 위치 링크' in page.locator('.hero-link-label').inner_text() and
+              page.locator('#urlText').is_visible() and
+              page.locator('#urlText').inner_text().strip() == URL_GOOGLE,
+              page.locator('#urlText').inner_text().strip())
         check('구글맵 표준 URL 표시', page.locator('#urlText').get_attribute('data-url') == URL_GOOGLE,
               page.locator('#urlText').get_attribute('data-url'))
-        check_canvas_qr(page, '구글맵', URL_GOOGLE)
+        home_h = page.evaluate("() => document.documentElement.scrollHeight")
+        check('첫 화면(390×844) 스크롤 없이 한눈에 (스크롤 높이 ≤ 844)', home_h <= 844, f'scrollHeight={home_h}')
+        b_link = page.locator('#btnLinkShare').bounding_box()
+        b_copy = page.locator('#btnCopyLink').bounding_box()
+        b_photo = page.locator('#btnPhotoHome').bounding_box()
+        b_qrob = page.locator('#btnOpenQr').bounding_box()
+        b119 = page.locator('#call119').bounding_box()
+        b112 = page.locator('#call112').bounding_box()
+        bg = page.locator('#callGuardian').bounding_box()
+        check('🔗 내 위치 링크+멘트 보내기 — 첫 화면 가장 큰 핵심 버튼',
+              page.locator('#btnLinkShare').is_visible() and
+              '내 위치 링크+멘트 보내기' in page.locator('#btnLinkShare').inner_text() and
+              bool(b_link and 0 <= b_link['y'] and b_link['y'] + b_link['height'] <= 844 and b_link['height'] >= 60),
+              f"y={b_link and round(b_link['y'])}..{b_link and round(b_link['y'] + b_link['height'])}")
+        check('📋 링크 복사 · 📷 현장 사진 합본 · QR 보기 — 첫 화면 보조 버튼',
+              page.locator('#btnCopyLink').is_visible() and page.locator('#btnCopyLink').inner_text().strip() == '📋 링크 복사' and
+              page.locator('#btnPhotoHome').is_visible() and '현장 사진 합본' in page.locator('#btnPhotoHome').inner_text() and
+              page.locator('#btnOpenQr').is_visible() and 'QR 보기' in page.locator('#btnOpenQr').inner_text() and
+              all(b and 0 <= b['y'] and b['y'] + b['height'] <= 844 for b in (b_copy, b_photo, b_qrob)),
+              f"copy y={b_copy and round(b_copy['y'])} photo y={b_photo and round(b_photo['y'])} qr y={b_qrob and round(b_qrob['y'])}")
+        check('119·112·보호자 원터치 전화 3개 나란히 — 첫 화면(390×844) 안에 표시',
+              all(b and 0 <= b['y'] and b['y'] + b['height'] <= 844 for b in (b119, b112, bg)) and
+              page.locator('#callGuardian').inner_text().strip().endswith('보호자') and
+              abs(b119['y'] - b112['y']) < 2 and abs(b112['y'] - bg['y']) < 2,
+              f"119 y={b119 and round(b119['y'])} / 112 y={b112 and round(b112['y'])} / guardian y={bg and round(bg['y'])}")
         check('119 버튼 tel:119 · 112 버튼 tel:112',
               page.locator('#call119').get_attribute('href') == 'tel:119' and
               page.locator('#call112').get_attribute('href') == 'tel:112')
-        b119 = page.locator('#call119').bounding_box()
-        b112 = page.locator('#call112').bounding_box()
-        check('119·112 버튼 첫 화면(390×844) 안에 표시',
-              all(b and 0 <= b['y'] and b['y'] + b['height'] <= 844 for b in (b119, b112)),
-              f"119 y={b119 and round(b119['y'])} / 112 y={b112 and round(b112['y'])}")
+        vis_btn = page.evaluate("""() => [...document.querySelectorAll('#panelSend button, #panelSend a.call, .top button')].filter(e => e.offsetParent !== null).length""")
+        check('첫 화면 버튼 수 절반 이하 (기존 27개 → 14개 이하)', vis_btn <= 14, f'{vis_btn}개')
+        check('QR 코드·지도 칩은 첫 화면에서 숨김 (도구·QR 탭으로 이동)',
+              page.locator('#qrCanvas').is_hidden() and page.locator('#mapChips').is_hidden())
+        check('보호자 설정 아이콘 (상단) 표시', page.locator('#btnTopGuardian').is_visible())
         check('위치 권한 안내 카드 — 정상 수신 시 숨김', page.locator('#permCard').is_hidden())
 
-        # ── 2. 위급 상황 원터치 멘트 10종 ──────────────────────────
+        # ── 1c. 위치 힌트 원터치 칩 (장소 4종 → 건물일 때 층수 7종) ──
+        plabels = [page.locator('.pchip').nth(i).inner_text().strip() for i in range(page.locator('.pchip').count())]
+        check('장소 칩 4종 — 🏢 건물 · ⛰️ 야외/산 · 🚗 도로 · 🌊 물가',
+              plabels == ['🏢 건물', '⛰️ 야외/산', '🚗 도로', '🌊 물가'], ' | '.join(plabels))
+        check('층수 칩은 건물 선택 전 숨김', page.locator('#floorChips').is_hidden())
+        page.locator('.pchip[data-place="building"]').click()
+        time.sleep(0.2)
+        check('🏢 건물 선택 → 층수 칩 7종 펼침',
+              page.locator('#floorChips').is_visible() and
+              [page.locator('.fchip').nth(i).inner_text().strip() for i in range(7)] == ['지하', '1층', '2~5층', '6~10층', '11~20층', '21층↑', '옥상'],
+              ' | '.join(page.locator('.fchip').nth(i).inner_text().strip() for i in range(7)))
+        page.locator('.fchip[data-floor="3"]').click()
+        time.sleep(0.2)
+        hint_copy = page.evaluate("() => window.SOSQR.copyText()")
+        hint_share = page.evaluate("() => window.SOSQR.shareText()")
+        check('층수 6~10층 선택 → 복사·공유 문구에 [위치: 건물 · 6~10층] 자동 포함',
+              hint_copy.startswith(DEFAULT_MENT + '\n[위치: 건물 · 6~10층]\n현재 위치(') and
+              '\n[위치: 건물 · 6~10층]\n' in hint_share and
+              page.evaluate("() => window.SOSQR.getState().place") == 'building' and
+              page.evaluate("() => window.SOSQR.getState().floor") == 3,
+              hint_copy.replace('\n', ' / '))
+        check('고도 없음(null) → 고도 줄 숨김 · 문구에 고도 없음',
+              page.locator('#altRow').is_hidden() and '고도' not in hint_copy and '고도' not in hint_share)
+        page.locator('.pchip[data-place="building"]').click()
+        time.sleep(0.2)
+        check('건물 다시 누르면 해제 — 층수 칩도 접힘 · 기본 문구 복귀',
+              page.locator('#floorChips').is_hidden() and
+              page.evaluate("() => window.SOSQR.getState().place") is None and
+              sms_re(DEFAULT_MENT, URL_GOOGLE).match(page.evaluate("() => window.SOSQR.copyText()")) is not None)
+        page.locator('.pchip[data-place="outdoor"]').click()
+        time.sleep(0.2)
+        check('⛰️ 야외/산 선택 → [위치: 야외/산] 포함 · 층수 칩 숨김',
+              page.locator('#floorChips').is_hidden() and
+              '\n[위치: 야외/산]\n' in page.evaluate("() => window.SOSQR.shareText()") and
+              '\n[위치: 야외/산]\n' in page.evaluate("() => window.SOSQR.copyText()"))
+        page.locator('.pchip[data-place="outdoor"]').click()
+        time.sleep(0.2)
+        check('야외/산 다시 누르면 해제', page.evaluate("() => window.SOSQR.getState().place") is None)
+
+        # ── 1d. 🧰 도구·QR 탭 — QR 코드·사진·상황·보호자·도구·예시 100% 보존 ──
+        page.locator('#btnOpenQr').click()
+        page.wait_for_function("() => !document.getElementById('panelTools').hidden", timeout=3000)
+        time.sleep(0.3)
+        check('QR 보기 버튼 → 🧰 도구·QR 탭 이동 · 탭 상태 표시',
+              page.evaluate("() => window.SOSQR.getState().tab") == 'tools' and
+              page.locator('#tabTools').get_attribute('aria-selected') == 'true' and
+              page.locator('#tabSend').get_attribute('aria-selected') == 'false')
+        check('도구·QR 탭 — 대형 위치 QR 표시',
+              'has-qr' in (page.locator('#qrBox').get_attribute('class') or '') and
+              page.locator('#qrCanvas').is_visible() and
+              '내 위치 QR' in page.locator('.qr-card .sec-head h2').inner_text())
+        wait_toast_gone(page)
+        page.screenshot(path=os.path.join(SHOTDIR, 'sosqr-v5-tools.png'))
+        page.screenshot(path=os.path.join(SHOTDIR, 'sosqr-tools.png'))
+        check_canvas_qr(page, '구글맵', URL_GOOGLE)
+        check('도구·QR 탭 — 사진 합본·상황 10종·보호자·도구·예시 모두 수납',
+              all(page.locator(s).count() > 0 for s in ('#btnQuickSend', '#btnPhoto', '#btnAlbum', '#btnCardOnly', '.sit-btn', '#guardianList', '#btnSiren', '#fallbackDetails')) and
+              page.locator('.sit-btn').count() == 10)
+        show_send(page)
+        wait_toast_gone(page)
+
+        # ── 2. 위급 상황 원터치 멘트 10종 (도구·QR 탭) ─────────────
+        show_tools(page)
         btns = page.locator('.sit-btn')
         labels = [btns.nth(i).locator('.sit-label').inner_text().strip() for i in range(btns.count())]
         exp_labels = [s[1] for s in SITUATIONS]
@@ -308,16 +429,23 @@ def main():
         check('공유 text 에 선택 멘트·지도 링크 반영',
               share_re(SITUATIONS[0][0] + ' ' + SITUATIONS[0][1] + ' — ' + SITUATIONS[0][2], URL_GOOGLE).match(share1) is not None,
               share1.replace('\n', ' / '))
+        page.locator('.sit-btn[data-sit="0"]').scroll_into_view_if_needed()
+        time.sleep(0.2)
         bb0 = page.locator('.sit-btn[data-sit="0"]').bounding_box()
-        check('선택된 상황 버튼 첫 화면(390×844) 안에 표시', bool(bb0 and bb0['y'] + bb0['height'] <= 844),
+        check('선택된 상황 버튼 도구·QR 탭 화면 안에 표시',
+              bool(bb0 and 0 <= bb0['y'] and bb0['y'] + bb0['height'] <= 844),
               f"y={bb0 and round(bb0['y'])}..{bb0 and round(bb0['y'] + bb0['height'])}")
-        b119b = page.locator('#call119').bounding_box()
-        check('상황 버튼 추가 후에도 119·112 첫 화면 안에 유지',
-              bool(b119b and b119b['y'] + b119b['height'] <= 844), f"119 bottom={b119b and round(b119b['y'] + b119b['height'])}")
-
-        # 필수 스크린샷 ① 메인 화면 (선택된 상황 강조 상태 포함)
+        # 첫 화면(긴급 전송 탭)으로 돌아가 119·112·보호자 유지 + v5 첫 화면 스크린샷
+        show_send(page)
         wait_toast_gone(page)
+        b119b = page.locator('#call119').bounding_box()
+        bg2 = page.locator('#callGuardian').bounding_box()
+        check('상황 선택 후에도 119·112·보호자 첫 화면 안에 유지',
+              bool(b119b and b119b['y'] + b119b['height'] <= 844 and bg2 and bg2['y'] + bg2['height'] <= 844),
+              f"119 bottom={b119b and round(b119b['y'] + b119b['height'])}")
+        page.screenshot(path=os.path.join(SHOTDIR, 'sosqr-v5-home.png'))
         page.screenshot(path=os.path.join(SHOTDIR, 'sosqr-home.png'))
+        show_tools(page)
 
         # 전환 · 재클릭 해제
         page.locator('.sit-btn[data-sit="1"]').click()
@@ -373,18 +501,24 @@ def main():
             "() => document.getElementById('coordText').textContent.includes('35.190500, 126.824000')", timeout=8000)
         time.sleep(0.3)
 
-        # ── 5. 보내기 2버튼: 🔗 위치 링크+멘트 / ⚡ QR 카드 사진 ────────
+        # ── 5. 보내기: 🔗 내 위치 링크+멘트(첫 화면) / ⚡ QR 카드 사진(도구·QR 탭) ──
+        show_send(page)
         wait_toast_gone(page)
         MENT0 = SITUATIONS[0][0] + ' ' + SITUATIONS[0][1] + ' — ' + SITUATIONS[0][2]
         bl = page.locator('#btnLinkShare').bounding_box()
-        bq = page.locator('#btnQuickSend').bounding_box()
-        check('🔗 위치 링크+멘트 보내기 · ⚡ QR 카드 사진 보내기 버튼 첫 화면(390×844) 표시',
+        check('🔗 내 위치 링크+멘트 보내기 버튼 첫 화면(390×844) 표시',
               page.locator('#btnLinkShare').is_visible() and
-              '위치 링크+멘트 보내기' in page.locator('#btnLinkShare').inner_text() and
+              '내 위치 링크+멘트 보내기' in page.locator('#btnLinkShare').inner_text() and
+              bool(bl and bl['y'] >= 0 and bl['y'] + bl['height'] <= 844),
+              f"link bottom={bl and round(bl['y'] + bl['height'])}")
+        show_tools(page)
+        bq = page.locator('#btnQuickSend').bounding_box()
+        check('⚡ QR 카드 사진 보내기 버튼 — 도구·QR 탭에 표시',
               page.locator('#btnQuickSend').is_visible() and
               'QR 카드 사진 보내기' in page.locator('#btnQuickSend').inner_text() and
-              all(b and b['y'] >= 0 and b['y'] + b['height'] <= 844 for b in (bl, bq)),
-              f"link bottom={bl and round(bl['y'] + bl['height'])} / quick bottom={bq and round(bq['y'] + bq['height'])}")
+              bool(bq and bq['y'] >= 0 and bq['y'] + bq['height'] <= 844),
+              f"quick bottom={bq and round(bq['y'] + bq['height'])}")
+        show_send(page)
 
         # (a) navigator.share 미지원(헤드리스) → 🔗 링크+멘트: 클립보드 복사 + 토스트 (파일 없이 텍스트만)
         page.evaluate("() => navigator.clipboard.writeText('')")
@@ -400,6 +534,7 @@ def main():
         wait_toast_gone(page)
 
         # (b) navigator.share 미지원(헤드리스) → ⚡ QR 카드 사진: 미리보기 + 위치 링크 복사 + [📋 링크 복사] 버튼
+        show_tools(page)
         page.locator('#btnQuickSend').click()
         page.wait_for_function("() => !document.getElementById('previewModal').hidden", timeout=20000)
         page.wait_for_function("() => document.getElementById('previewImg').naturalWidth > 0", timeout=8000)
@@ -426,6 +561,7 @@ def main():
         page.wait_for_function("() => document.getElementById('previewModal').hidden", timeout=3000)
 
         # (c) navigator.share 지원 → 🔗 링크+멘트: files 없이 text만 전달 (카톡에서도 링크 그대로)
+        show_send(page)
         stub_share(page)
         page.evaluate("() => { window.__shareCalls = []; }")
         page.locator('#btnLinkShare').click()
@@ -442,9 +578,14 @@ def main():
         wait_toast_gone(page)
 
         # (d) navigator.share 지원 → ⚡ QR 카드 사진: files+text + 공유 직전 클립보드 자동 복사
+        show_tools(page)
         page.evaluate("() => { window.__shareCalls = []; navigator.clipboard.writeText(''); }")
         page.locator('#btnQuickSend').click()
-        time.sleep(0.9)
+        try:
+            page.wait_for_function("() => window.__shareCalls && window.__shareCalls.length >= 1", timeout=8000)
+        except Exception:
+            pass
+        time.sleep(0.4)
         calls = page.evaluate("() => window.__shareCalls")
         clip_qs = page.evaluate("() => navigator.clipboard.readText()")
         q_ok = (len(calls) >= 1 and calls[0]['files'] and
@@ -516,6 +657,7 @@ def main():
         check('미리보기 모달 닫기', page.locator('#previewModal').is_hidden())
 
         # ── 7. 좌표 QR 카드만 + 카카오맵 한글 URL QR 디코딩 ────────
+        show_tools(page)
         page.locator('.map-chips .chip[data-map="kakao"]').click()
         page.wait_for_function(
             f"() => document.getElementById('urlText').getAttribute('data-url') === {json.dumps(URL_KAKAO)}", timeout=4000)
@@ -537,6 +679,16 @@ def main():
         # ── 8. 보호자 비상 SMS (최대 3명 · localStorage · 상황 멘트) ─
         check('보호자 초기 상태 0/3', page.locator('#guardianCount').inner_text().strip() == '0/3',
               page.locator('#guardianCount').inner_text().strip())
+        # 보호자 없을 때 첫 화면 「보호자」 원터치 버튼 → 보호자 등록 모달
+        show_send(page)
+        page.locator('#callGuardian').click()
+        page.wait_for_function("() => !document.getElementById('guardianModal').hidden", timeout=3000)
+        check('보호자 없을 때 첫 화면 「보호자」 버튼 → 보호자 등록 모달',
+              page.locator('#guardianModal').is_visible() and
+              page.locator('#callGuardian').inner_text().strip().endswith('보호자'))
+        page.locator('#guardianModal .x').click()
+        page.wait_for_function("() => document.getElementById('guardianModal').hidden", timeout=3000)
+        show_tools(page)
         page.locator('#btnEditGuardians').click()
         page.wait_for_function("() => !document.getElementById('guardianModal').hidden", timeout=3000)
         page.fill('#gPhone', '010-0000-0000')
@@ -558,6 +710,10 @@ def main():
         page.wait_for_function("() => document.getElementById('guardianModal').hidden", timeout=3000)
         gbtns = page.locator('.guardian-btn')
         check('보호자 목록 버튼 3개 표시', gbtns.count() == 3, str(gbtns.count()))
+        check('첫 화면 「보호자」 버튼 — 보호자 저장 후 첫 보호자 SMS 링크 연결',
+              'has-guardian' in (page.locator('#callGuardian').get_attribute('class') or '') and
+              (page.locator('#callGuardian').get_attribute('href') or '').startswith('sms:01012345678?body='),
+              (page.locator('#callGuardian').get_attribute('href') or '')[:40])
         href0, body0 = guardian_href_body(page, 0)
         check('보호자 SMS — 본문 최상단 선택 멘트 + 위치·시각',
               href0.startswith('sms:01012345678?body=') and sms_re(SITUATIONS[0][2], URL_GOOGLE).match(body0) is not None,
@@ -598,7 +754,8 @@ def main():
         page.evaluate("window.scrollTo(0, 0)")
         time.sleep(0.25)
 
-        # ── 9. 위치 링크 복사 (상황 멘트 + 위치 링크 + 시각) ───────
+        # ── 9. 위치 링크 복사 (첫 화면 📋 링크 복사 · 상황 멘트 + 위치 링크 + 시각) ──
+        show_send(page)
         page.locator('#btnCopyLink').click()
         time.sleep(0.4)
         clip = ''
@@ -610,8 +767,11 @@ def main():
         check('위치 링크 복사 — 선택 멘트 + 위치 링크 + 시각',
               sms_re(SITUATIONS[0][2], URL_GOOGLE).match(clip) is not None,
               (clip or toast_txt).replace('\n', ' / ')[:110])
+        check('위치 링크 복사 토스트', toast_txt == '상황 문구와 위치 링크가 복사되었습니다', toast_txt)
+        wait_toast_gone(page)
 
         # ── 10. 보조 신호 도구 (기본 OFF · 토글) ────────────────────
+        show_tools(page)
         page.locator('.tools').scroll_into_view_if_needed()
         time.sleep(0.2)
         check('보조 도구 기본 OFF', page.locator('#toolsState').inner_text().strip() == '꺼짐' and
@@ -648,6 +808,7 @@ def main():
         check('화면 점멸 — ESC 종료', page.locator('#strobeOverlay').is_hidden())
 
         # ── 11. 예시 체험 · 직접 입력 · GPS 다시 찾기 ───────────────
+        show_tools(page)
         page.locator('#fallbackDetails summary').click()
         time.sleep(0.2)
         check('예시/직접 입력 펼침', page.evaluate("() => document.getElementById('fallbackDetails').open"))
@@ -657,8 +818,10 @@ def main():
               page.locator('#coordText').inner_text().strip())
         check('예시 위치 표시 (실제 위치 아님)', '예시 위치' in page.locator('#statusText').inner_text() and
               '실제 위치 아님' in page.locator('#statusText').inner_text(), page.locator('#statusText').inner_text().strip())
-        check('GPS 다시 찾기 버튼 표시', page.locator('#btnGpsRetry').is_visible())
         check_canvas_qr(page, '예시 위치(수완지구)', f'https://maps.google.com/?q={LAT_S},{LNG_S}')
+        show_send(page)
+        check('GPS 다시 찾기(↻) 버튼 첫 화면 표시', page.locator('#btnGpsRetry').is_visible())
+        show_tools(page)
 
         if not page.evaluate("() => document.getElementById('fallbackDetails').open"):
             page.locator('#fallbackDetails summary').click()
@@ -699,6 +862,7 @@ def main():
               '위도' in page.locator('#toast').inner_text(),
               page.locator('#toast').inner_text().strip())
 
+        show_send(page)
         page.locator('#btnGpsRetry').click()
         page.wait_for_function(
             "() => document.getElementById('coordText').textContent.includes('35.190500, 126.824000')", timeout=8000)
@@ -712,7 +876,8 @@ def main():
           catch (e) { return {ok: false, err: String(e)}; }
         }""")
         mj = manifest.get('j') or {}
-        check('manifest.json (name · icons 4종 · standalone)', manifest.get('ok') and '위급시' in (mj.get('name') or '') and
+        check('manifest.json (「위급시 내위치 링크」 · icons 4종 · standalone)',
+              manifest.get('ok') and '위급시 내위치 링크' in (mj.get('name') or '') and
               len(mj.get('icons') or []) >= 2 and mj.get('display') == 'standalone',
               f"name={mj.get('name')} icons={len(mj.get('icons') or [])} display={mj.get('display')}")
         sw = page.evaluate("""async () => {
@@ -754,10 +919,10 @@ def main():
               page.evaluate("() => !!document.querySelector('script[src=\"./vendor/qrcode.js\"]')"), str(ext_assets))
         sw_src = page.evaluate("""async () => { try { return await (await fetch('./sw.js', {cache:'no-store'})).text(); } catch (e) { return ''; } }""")
         html_src = src_text.get('./index.html', '')
-        check('캐시 버전 갱신 (sosqr-shell-v4 · app.js?v=4 · app.css?v=4)',
-              'sosqr-shell-v4' in sw_src and 'js/app.js?v=4' in sw_src and 'css/app.css?v=4' in sw_src and
-              'js/app.js?v=4' in html_src and 'css/app.css?v=4' in html_src,
-              f"sw_v4={'sosqr-shell-v4' in sw_src} html_v4={html_src.count('?v=4')}")
+        check('캐시 버전 갱신 (sosqr-shell-v5 · app.js?v=5 · app.css?v=5)',
+              'sosqr-shell-v5' in sw_src and 'js/app.js?v=5' in sw_src and 'css/app.css?v=5' in sw_src and
+              'js/app.js?v=5' in html_src and 'css/app.css?v=5' in html_src,
+              f"sw_v5={'sosqr-shell-v5' in sw_src} html_v5={html_src.count('?v=5')}")
 
         # ── 콘솔 오류 0 · pageerror 0 · HTTP 4xx/5xx 0 ─────────────
         check('콘솔 오류 0', len(console_errors) == 0, ' | '.join(console_errors[:3]))
@@ -775,7 +940,7 @@ def main():
             check('서비스 워커가 페이지 제어', bool(ctrl))
             ctx.set_offline(True)
             page.reload(wait_until='load', timeout=12000)
-            page.wait_for_function("() => document.title.includes('위급시 내위치 QR')", timeout=8000)
+            page.wait_for_function("() => document.title.includes('위급시 내위치 링크')", timeout=8000)
             page.wait_for_function(
                 "() => document.getElementById('coordText').textContent.includes('35.190500, 126.824000')", timeout=8000)
             off_url = page.locator('#urlText').get_attribute('data-url')
@@ -887,13 +1052,18 @@ def main():
             check('EN 안전 고지 — call 911 first',
                   'call 911 directly first' in p4.locator('#safetyText').inner_text(),
                   p4.locator('#safetyText').inner_text().strip())
+            check('EN 앱 이름 — SOS My Location Link',
+                  p4.locator('.brand h1').inner_text().strip() == 'SOS My Location Link' and
+                  'SOS My Location Link' in p4.title(),
+                  p4.locator('.brand h1').inner_text().strip() + ' / ' + p4.title())
             en_txt = p4.locator('#safetyText').inner_text()
-            check('EN 긴급 전화 — 911 단일 초대형 버튼 (tel:911 · Police 숨김)',
+            check('EN 긴급 전화 — 911 단일 초대형 버튼 (tel:911 · Police 숨김) + Guardian',
                   p4.locator('#call119').get_attribute('href') == 'tel:911' and
                   '911' in p4.locator('#call119').inner_text() and 'Emergency' in p4.locator('#call119').inner_text() and
                   p4.locator('#call112').is_hidden() and
-                  'single' in (p4.locator('#calls').get_attribute('class') or ''),
-                  p4.locator('#call119').inner_text().replace('\n', ' / '))
+                  'single' in (p4.locator('#calls').get_attribute('class') or '') and
+                  'Guardian' in p4.locator('#callGuardian').inner_text(),
+                  p4.locator('#call119').inner_text().replace('\n', ' / ') + ' | ' + p4.locator('#callGuardian').inner_text().replace('\n', ' / '))
             en_chips = p4.evaluate("() => [...document.querySelectorAll('#mapChips .chip')].filter(c => !c.hidden).map(c => c.textContent.trim())")
             check('EN 지도 칩 — 구글맵만 (기본)',
                   en_chips == ['Google Maps'] and p4.locator('#mapNameText').inner_text().strip() == 'Google Maps',
@@ -901,12 +1071,32 @@ def main():
             check_canvas_qr(p4, 'EN 구글맵', URL_GOOGLE)
             en_link = p4.locator('#btnLinkShare').inner_text()
             en_quick = p4.locator('#btnQuickSend').inner_text()
-            check('EN 보내기 2버튼 — 영어 라벨 (Send location link + message / Send QR card photo)',
-                  'Send location link + message' in en_link and 'Send QR card photo' in en_quick,
+            check('EN 보내기 버튼 — 영어 라벨 (Send my location link + message / Send QR card photo)',
+                  'Send my location link + message' in en_link and 'Send QR card photo' in en_quick,
                   (en_link + ' | ' + en_quick).replace('\n', ' / ')[:110])
+            # EN 위치 힌트 칩 — 영어 라벨 · [Place: Building · 6–10F] · 잔존 한글 0
+            show_send(p4)
+            p4.locator('.pchip[data-place="building"]').click()
+            time.sleep(0.2)
+            en_places = [p4.locator('.pchip').nth(i).inner_text().strip() for i in range(4)]
+            en_floors = [p4.locator('.fchip').nth(i).inner_text().strip() for i in range(7)]
+            check('EN 장소·층수 칩 — 영어 라벨 (한글 0)',
+                  en_places == ['🏢 Building', '⛰️ Outdoors', '🚗 Road', '🌊 Water'] and
+                  en_floors == ['Basement', '1F', '2–5F', '6–10F', '11–20F', '21F+', 'Rooftop'] and
+                  not re.findall(r'[\uac00-\ud7a3]', ''.join(en_places + en_floors)),
+                  ' | '.join(en_places + en_floors))
+            p4.locator('.fchip[data-floor="3"]').click()
+            time.sleep(0.2)
+            check('EN 위치 힌트 문구 — [Place: Building · 6–10F]',
+                  '\n[Place: Building · 6–10F]\n' in p4.evaluate("() => window.SOSQR.shareText()") and
+                  '\n[Place: Building · 6–10F]\n' in p4.evaluate("() => window.SOSQR.copyText()"))
+            p4.locator('.pchip[data-place="building"]').click()
+            time.sleep(0.2)
+            check('EN 위치 힌트 해제', p4.evaluate("() => window.SOSQR.getState().place") is None)
             en_labels = [p4.locator('.sit-btn').nth(i).locator('.sit-label').inner_text().strip() for i in range(10)]
             check('EN 위급 상황 10종 — 영어 라벨', len(en_labels) == 10 and en_labels[0] == 'Injured · Emergency',
                   en_labels[0] + ' / ' + en_labels[9])
+            show_tools(p4)
             p4.locator('.sit-btn[data-sit="0"]').click()
             time.sleep(0.25)
             en_ment = "I'm badly injured! I can barely move. Please send help quickly."
@@ -920,6 +1110,7 @@ def main():
             check('EN 위치 링크 복사 문구 — 영어 상황 멘트', en_copy_re.match(en_copy) is not None, en_copy.replace('\n', ' / ')[:110])
             check('EN 공유 text — 영어 멘트·좌표·지도 링크', en_share_re.match(en_share) is not None, en_share.replace('\n', ' / ')[:130])
             wait_toast_gone(p4)
+            show_send(p4)
             p4.evaluate("() => navigator.clipboard.writeText('')")
             p4.locator('#btnLinkShare').click()
             time.sleep(0.35)
@@ -929,10 +1120,11 @@ def main():
                   en_toast == 'Location link and message copied · paste to send' and
                   en_share_re.match(en_clip) is not None, en_toast + ' / ' + (en_clip or '').replace('\n', ' / ')[:80])
             wait_toast_gone(p4)
-            body4 = p4.locator('body').inner_text()
-            hangul4 = re.findall(r'[\uac00-\ud7a3]', body4 + p4.title())
-            check('EN 모드 잔존 한글 0자', len(hangul4) == 0, ''.join(hangul4[:20]))
+            hangul4 = ui_hangul(p4)
+            check('EN 모드 잔존 한글 0자 (두 탭 + 속성 전체)', len(hangul4) == 0, ''.join(hangul4[:20]))
+            show_send(p4)
             p4.screenshot(path=os.path.join(SHOTDIR, 'sosqr-en.png'))
+            p4.screenshot(path=os.path.join(SHOTDIR, 'sosqr-v5-en.png'))
             # EN 현장 사진 합본 (배너 영어)
             p4.set_input_files('#fileCamera', sample)
             p4.wait_for_function("() => !document.getElementById('previewModal').hidden", timeout=20000)
@@ -1007,12 +1199,17 @@ def main():
             check('JA 안전 고지 — 119・110',
                   '119・110への直接通報' in p5.locator('#safetyText').inner_text(),
                   p5.locator('#safetyText').inner_text().strip())
-            check('JA 긴급 전화 — 119 救急・消防(tel:119) · 110 警察(tel:110)',
+            check('JA 앱 이름 — 緊急・現在地リンク',
+                  p5.locator('.brand h1').inner_text().strip() == '緊急・現在地リンク' and
+                  '緊急・現在地リンク' in p5.title(),
+                  p5.locator('.brand h1').inner_text().strip() + ' / ' + p5.title())
+            check('JA 긴급 전화 — 119 救急・消防(tel:119) · 110 警察(tel:110) · 保護者',
                   p5.locator('#call119').get_attribute('href') == 'tel:119' and
                   p5.locator('#call119Lb').inner_text().strip() == '🚑 救急・消防' and
                   p5.locator('#call112').get_attribute('href') == 'tel:110' and
                   p5.locator('#call112Num').inner_text().strip() == '110' and
-                  p5.locator('#call112Lb').inner_text().strip() == '🚓 警察',
+                  p5.locator('#call112Lb').inner_text().strip() == '🚓 警察' and
+                  '保護者' in p5.locator('#callGuardian').inner_text(),
                   p5.locator('#call119').inner_text().replace('\n', ' / ') + ' | ' + p5.locator('#call112').inner_text().replace('\n', ' / '))
             ja_chips = p5.evaluate("() => [...document.querySelectorAll('#mapChips .chip')].filter(c => !c.hidden).map(c => c.textContent.trim())")
             check('JA 지도 칩 — Googleマップ만 (기본)',
@@ -1020,12 +1217,32 @@ def main():
             check_canvas_qr(p5, 'JA 구글맵', URL_GOOGLE)
             ja_link = p5.locator('#btnLinkShare').inner_text()
             ja_quick = p5.locator('#btnQuickSend').inner_text()
-            check('JA 보내기 2버튼 — 일본어 라벨 (位置リンク＋メッセージを送る / QRカード写真を送る)',
-                  '位置リンク＋メッセージを送る' in ja_link and 'QRカード写真を送る' in ja_quick,
+            check('JA 보내기 버튼 — 일본어 라벨 (現在地リンク＋メッセージを送る / QRカード写真を送る)',
+                  '現在地リンク＋メッセージを送る' in ja_link and 'QRカード写真を送る' in ja_quick,
                   (ja_link + ' | ' + ja_quick).replace('\n', ' / ')[:110])
+            # JA 위치 힌트 칩 — 일본어 라벨 · [場所: 建物・6〜10階] · 잔존 한글 0
+            show_send(p5)
+            p5.locator('.pchip[data-place="building"]').click()
+            time.sleep(0.2)
+            ja_places = [p5.locator('.pchip').nth(i).inner_text().strip() for i in range(4)]
+            ja_floors = [p5.locator('.fchip').nth(i).inner_text().strip() for i in range(7)]
+            check('JA 장소·층수 칩 — 일본어 라벨 (한글 0)',
+                  ja_places == ['🏢 建物', '⛰️ 屋外・山', '🚗 道路', '🌊 水辺'] and
+                  ja_floors == ['地下', '1階', '2〜5階', '6〜10階', '11〜20階', '21階〜', '屋上'] and
+                  not re.findall(r'[\uac00-\ud7a3]', ''.join(ja_places + ja_floors)),
+                  ' | '.join(ja_places + ja_floors))
+            p5.locator('.fchip[data-floor="3"]').click()
+            time.sleep(0.2)
+            check('JA 위치 힌트 문구 — [場所: 建物・6〜10階]',
+                  '\n[場所: 建物・6〜10階]\n' in p5.evaluate("() => window.SOSQR.shareText()") and
+                  '\n[場所: 建物・6〜10階]\n' in p5.evaluate("() => window.SOSQR.copyText()"))
+            p5.locator('.pchip[data-place="building"]').click()
+            time.sleep(0.2)
+            check('JA 위치 힌트 해제', p5.evaluate("() => window.SOSQR.getState().place") is None)
             ja_labels = [p5.locator('.sit-btn').nth(i).locator('.sit-label').inner_text().strip() for i in range(10)]
             check('JA 위급 상황 10종 — 일본어 라벨', len(ja_labels) == 10 and ja_labels[0] == 'けが・救急',
                   ja_labels[0] + ' / ' + ja_labels[9])
+            show_tools(p5)
             p5.locator('.sit-btn[data-sit="0"]').click()
             time.sleep(0.25)
             ja_ment = '大けがをしました！ほとんど動けません。早く救助してください。'
@@ -1039,6 +1256,7 @@ def main():
             check('JA 위치 링크 복사 문구 — 일본어 상황 멘트', ja_copy_re.match(ja_copy) is not None, ja_copy.replace('\n', ' / ')[:110])
             check('JA 공유 text — 일본어 멘트·좌표·지도 링크', ja_share_re.match(ja_share) is not None, ja_share.replace('\n', ' / ')[:130])
             wait_toast_gone(p5)
+            show_send(p5)
             p5.evaluate("() => navigator.clipboard.writeText('')")
             p5.locator('#btnLinkShare').click()
             time.sleep(0.35)
@@ -1048,9 +1266,9 @@ def main():
                   ja_toast == '位置リンクとメッセージをコピーしました・貼り付けて送信' and
                   ja_share_re.match(ja_clip) is not None, ja_toast + ' / ' + (ja_clip or '').replace('\n', ' / ')[:80])
             wait_toast_gone(p5)
-            body5 = p5.locator('body').inner_text()
-            hangul5 = re.findall(r'[\uac00-\ud7a3]', body5 + p5.title())
-            check('JA 모드 잔존 한글 0자', len(hangul5) == 0, ''.join(hangul5[:20]))
+            hangul5 = ui_hangul(p5)
+            check('JA 모드 잔존 한글 0자 (두 탭 + 속성 전체)', len(hangul5) == 0, ''.join(hangul5[:20]))
+            show_send(p5)
             p5.screenshot(path=os.path.join(SHOTDIR, 'sosqr-ja.png'))
             # JA 현장 사진 합본 (배너 일본어)
             p5.set_input_files('#fileCamera', sample)
@@ -1073,6 +1291,60 @@ def main():
         except Exception as e:
             check('JA 모드 검증', False, f'예외: {e}')
             try: ctx5.close()
+            except Exception: pass
+
+        # ── 18. 고도(altitude) — 실숫자일 때만 정직하게 표시 · null이면 숨김 ──
+        # (Chromium 헤드리스는 geolocation 모의에 altitude를 넘기지 않아, watchPosition을 고도 포함 객체로 모의한다)
+        try:
+            ctx6 = browser.new_context(
+                viewport={'width': 390, 'height': 844}, device_scale_factor=2,
+                permissions=['clipboard-read', 'clipboard-write'], locale='ko-KR')
+            ctx6.add_init_script("""
+              (() => {
+                const mk = (alt, altAcc) => ({
+                  coords: { latitude: 35.1905, longitude: 126.8240, accuracy: 15,
+                    altitude: alt, altitudeAccuracy: altAcc, heading: null, speed: null },
+                  timestamp: Date.now()
+                });
+                window.__pushPos = (alt, altAcc) => { if (window.__gok) window.__gok(mk(alt, altAcc)); };
+                Object.defineProperty(navigator, 'geolocation', { configurable: true, value: {
+                  watchPosition: (ok) => { window.__gok = ok; setTimeout(() => ok(mk(54, 8)), 60); return 1; },
+                  clearWatch: () => {},
+                  getCurrentPosition: (ok) => setTimeout(() => ok(mk(54, 8)), 60)
+                }});
+              })();
+            """)
+            p6 = ctx6.new_page()
+            e6 = []
+            p6.on('pageerror', lambda e: e6.append(str(e)))
+            p6.goto(URL, wait_until='load')
+            p6.wait_for_function("() => document.getElementById('coordText').textContent.includes('35.190500, 126.824000')", timeout=15000)
+            p6.wait_for_function("() => !document.getElementById('introModal').hidden", timeout=6000)
+            p6.locator('#btnIntroSkip').click()
+            p6.wait_for_function("() => document.getElementById('introModal').hidden", timeout=3000)
+            wait_toast_gone(p6)
+            alt_txt = p6.locator('#altText').inner_text().strip()
+            check('고도 수신 시 — 첫 화면 고도 줄 표시 「고도 약 54m (±8m · 참고용)」',
+                  p6.locator('#altRow').is_visible() and alt_txt == '고도 약 54m (±8m · 참고용)', alt_txt)
+            alt_copy = p6.evaluate("() => window.SOSQR.copyText()")
+            alt_share = p6.evaluate("() => window.SOSQR.shareText()")
+            check('고도 — 복사·공유 문구에 자동 포함',
+                  '\n고도 약 54m (±8m · 참고용)\n' in alt_copy and '\n고도 약 54m (±8m · 참고용)\n' in alt_share,
+                  alt_copy.replace('\n', ' / '))
+            check('고도 — 층수를 지어내지 않음 (층·호수 문구 0)',
+                  not re.search(r'\d+\s*층', alt_copy) and not re.search(r'\d+\s*층', alt_share))
+            p6.screenshot(path=os.path.join(SHOTDIR, 'sosqr-v5-alt.png'))
+            # 고도가 null인 위치 업데이트가 오면 고도 줄 숨김
+            p6.evaluate("() => window.__pushPos(null, null)")
+            time.sleep(0.35)
+            check('고도 null 업데이트 시 고도 줄 숨김', p6.locator('#altRow').is_hidden() and
+                  '고도' not in p6.evaluate("() => window.SOSQR.copyText()") and
+                  p6.evaluate("() => window.SOSQR.getState().alt") is None)
+            check('고도 세션 오류 0', len(e6) == 0, ' | '.join(e6[:2]))
+            ctx6.close()
+        except Exception as e:
+            check('고도 검증', False, f'예외: {e}')
+            try: ctx6.close()
             except Exception: pass
 
         browser.close()

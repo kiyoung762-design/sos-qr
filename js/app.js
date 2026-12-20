@@ -1,5 +1,5 @@
-/* 위급시 내위치 QR — 100% 브라우저 로컬 처리 (서버 전송 0 · KO/EN/JA)
-   위치 QR · 위급 상황 10종 멘트 · 현장 사진 합본 · 보호자 비상 문자 · 국가별 긴급 전화 · 사이렌/호루라기/화면 점멸 */
+/* 위급시 내위치 링크 — 100% 브라우저 로컬 처리 (서버 전송 0 · KO/EN/JA)
+   첫 화면 주인공 = 내 위치 링크 · 위치 힌트(장소→층수) · 고도 · QR·상황 10종·사진 합본·보호자·긴급전화·사이렌 */
 (function () {
   'use strict';
 
@@ -15,10 +15,56 @@
   /* ── 다국어 사전 (KO · EN · JA) ─────────────────────────── */
   var I18N = {
     ko: {
-      docTitle: '위급시 내위치 QR — 1초 위치 공유',
-      metaDesc: '위급한 순간 내 위치를 대형 QR 코드와 현장 사진 합본으로 즉시 공유. 위급 상황 10종 원터치 멘트·119·112 원터치 전화·보호자 비상 문자·사이렌·화면 점멸. 100% 폰 안에서만 처리됩니다.',
-      brandTitle: '위급시 내위치 QR',
-      brandSub: '켜자마자 위치 QR 자동 생성 · 100% 폰 안에서 처리',
+      docTitle: '위급시 내위치 링크 — 1초 위치 공유',
+      metaDesc: '위급한 순간 내 위치 링크를 원터치로 전송. 지도 링크·상황 멘트·층수 힌트·고도를 텍스트로 즉시 공유하고, 큰 QR 코드·현장 사진 합본·119·112·보호자 비상 문자·사이렌까지. 100% 폰 안에서만 처리됩니다.',
+      brandTitle: '위급시 내위치 링크',
+      brandSub: '켜자마자 내 위치 링크 자동 생성 · 100% 폰 안에서 처리',
+      heroAria: '내 위치 링크',
+      heroLinkLabel: '내 위치 링크',
+      placeLabel: '위치 힌트 (선택)',
+      placeAria: '장소 선택',
+      placeBuilding: '🏢 건물',
+      placeOutdoor: '⛰️ 야외/산',
+      placeRoad: '🚗 도로',
+      placeWater: '🌊 물가',
+      placeBuildingMsg: '건물',
+      placeOutdoorMsg: '야외/산',
+      placeRoadMsg: '도로',
+      placeWaterMsg: '물가',
+      floorAria: '층수 선택',
+      floorBasement: '지하',
+      floor1: '1층',
+      floor2_5: '2~5층',
+      floor6_10: '6~10층',
+      floor11_20: '11~20층',
+      floor21up: '21층↑',
+      floorRoof: '옥상',
+      placeLine: '[위치: {place}]',
+      placeJoin: ' · ',
+      altLine: '고도 약 {alt}m (±{acc}m · 참고용)',
+      tabbarAria: '화면 전환',
+      tabSend: '🚨 긴급 전송',
+      tabTools: '🧰 도구·QR',
+      topGuardianAria: '보호자 연락처 설정',
+      callsAria: '원터치 긴급 전화',
+      callGuardianLb: '보호자',
+      callGuardianAria: '보호자에게 비상 문자 보내기',
+      qrCardAria: '내 위치 QR 코드',
+      qrCanvasAria: '내 위치 지도 링크 QR 코드',
+      qrCardTitle: '📍 내 위치 QR · 지도',
+      photoToolsAria: '사진·QR 카드 보내기',
+      photoToolsTitle: '📷 사진 · QR 카드 보내기',
+      photoQuick: '📷 현장 사진 합본',
+      qrView: 'QR 보기',
+      sitAria: '위급 상황 원터치 멘트',
+      guardianAria: '보호자 비상 문자',
+      toolsAria: '보조 신호 도구',
+      fallbackAria: '위치 직접 입력 및 예시 체험',
+      inLatAria: '위도', inLngAria: '경도',
+      introNameAria: '보호자 이름', introPhoneAria: '보호자 전화번호',
+      gNameAria: '보호자 이름', gPhoneAria: '보호자 전화번호',
+      strobeStopAria: '화면 점멸 끄기',
+      toastAddGuardianFirst: '보호자 연락처를 먼저 등록해 주세요',
       safetyHtml: '응급 시 <b>119·112 직접 전화</b>가 최우선입니다. 이 앱은 위치 공유 보조 도구입니다.',
       permTitle: '위급 시 내 위치를 보내려면 위치 권한을 허용해 주세요',
       permGuideHtml: "주소창 왼쪽 자물쇠(⋮) 또는 안드로이드 설정 › 앱 › 브라우저 › 권한에서 이 사이트의 <b>위치</b>를 <b>'허용'</b>으로 바꿔 주세요.",
@@ -39,7 +85,7 @@
       mapGoogle: '구글맵', mapKakao: '카카오맵', mapNaver: '네이버지도', mapKakaoNavi: '카카오내비',
       mapChipsAria: '지도 앱 선택',
       sendAria: '위치 보내기',
-      linkShareTitle: '위치 링크+멘트 보내기',
+      linkShareTitle: '내 위치 링크+멘트 보내기',
       linkShareSub: '지도 링크·상황 멘트·시각·좌표를 텍스트로 바로 전송',
       quickTitle: 'QR 카드 사진 보내기',
       quickSub: 'QR 카드 이미지 공유 + 지도 링크 자동 복사',
@@ -58,7 +104,7 @@
       guardianHint: '보호자 연락처를 저장하면 누르는 즉시 위치 문자가 열립니다.',
       btnAddGuardians: '＋ 보호자 연락처 추가',
       btnManageGuardians: '✏️ 보호자 연락처 관리',
-      btnCopyLink: '📋 위치 링크 복사',
+      btnCopyLink: '📋 링크 복사',
       guardianGo: '문자',
       guardianAriaSend: '{name}님께 비상 위치 문자 보내기',
       toolsTitle: '🔔 보조 신호 도구',
@@ -76,7 +122,7 @@
       introSubHtml: '먼저 등록해 두세요 <small>(최대 3명 · 기기에만 저장)</small>',
       introNamePh: '이름 (예: 아내)', introPhonePh: '전화번호 (예: 010-1234-5678)',
       btnIntroSave: '저장하고 시작', btnIntroSkip: '나중에 하기 (바로 쓰기)',
-      introMeta: '등록하지 않아도 119·112 전화와 위치 QR은 지금 바로 쓸 수 있습니다.',
+      introMeta: '등록하지 않아도 119·112 전화와 내 위치 링크는 지금 바로 쓸 수 있습니다.',
       previewTitle: '저장 준비 완료', previewCloseAria: '닫기', previewImgAlt: '현장 사진과 위치 QR 합본 미리보기',
       previewTip: '카톡·갤러리에서 QR을 길게 누르면 바로 지도가 열려요. 사진을 공유하면 지도 링크가 함께 복사돼요.',
       btnPreviewCopy: '📋 링크 복사',
@@ -92,7 +138,7 @@
       defaultMent: '긴급 도움 요청! 현재 위치입니다.',
       smsLocationPrefix: '현재 위치', smsTimeLabel: '시각',
       shareTitle: '🚨 긴급 위치 기록', shareTimeLabel: '시각', shareCoordLabel: '좌표', shareMapLabel: '지도 바로 열기',
-      canvasTitle: '위급 위치 기록', canvasAppName: '위급시 내위치 QR',
+      canvasTitle: '위급 위치 기록', canvasAppName: '위급시 내위치 링크',
       canvasTimeLabel: '촬영 시각', canvasGpsLabel: 'GPS 좌표', canvasAccLabel: '정확도',
       canvasFooterPhoto: 'QR 스캔 → 지도 열림 · 응급 시 119·112 직접 전화',
       canvasFooterCard: '응급 시 119·112 직접 전화가 최우선입니다',
@@ -125,13 +171,59 @@
       toastGuardianSaved: '{name}님 연락처를 저장했습니다',
       toastGuardianSavedIntro: '{name}님 연락처를 저장했습니다 · 이제 바로 쓰세요',
       toastGuardianDeleted: '{name}님 연락처를 삭제했습니다',
-      toastIntroSkipped: '보호자 연락처는 아래에서 언제든 추가할 수 있어요'
+      toastIntroSkipped: '보호자 연락처는 도구·QR 탭에서 언제든 추가할 수 있어요'
     },
     en: {
-      docTitle: 'Emergency My Location QR — Share in 1 second',
-      metaDesc: 'Share your location instantly with a large QR code and a scene photo card. 10 one-tap emergency messages, 911 one-tap call, emergency SMS to guardians, siren and screen flash. 100% processed on your phone.',
-      brandTitle: 'Emergency My Location QR',
-      brandSub: 'Instant location QR · 100% processed on your phone',
+      docTitle: 'SOS My Location Link — Share in 1 second',
+      metaDesc: 'Send your location link with one tap in an emergency. Share a map link, situation message, floor hint and altitude as text, plus a large QR code, scene photo card, 911 and guardian SMS, and a siren. 100% processed on your phone.',
+      brandTitle: 'SOS My Location Link',
+      brandSub: 'Instant location link · 100% processed on your phone',
+      heroAria: 'My location link',
+      heroLinkLabel: 'My location link',
+      placeLabel: 'Place hint (optional)',
+      placeAria: 'Choose a place',
+      placeBuilding: '🏢 Building',
+      placeOutdoor: '⛰️ Outdoors',
+      placeRoad: '🚗 Road',
+      placeWater: '🌊 Water',
+      placeBuildingMsg: 'Building',
+      placeOutdoorMsg: 'Outdoors',
+      placeRoadMsg: 'Road',
+      placeWaterMsg: 'Water',
+      floorAria: 'Choose a floor',
+      floorBasement: 'Basement',
+      floor1: '1F',
+      floor2_5: '2–5F',
+      floor6_10: '6–10F',
+      floor11_20: '11–20F',
+      floor21up: '21F+',
+      floorRoof: 'Rooftop',
+      placeLine: '[Place: {place}]',
+      placeJoin: ' · ',
+      altLine: 'Altitude about {alt}m (±{acc}m · for reference)',
+      tabbarAria: 'Switch view',
+      tabSend: '🚨 Emergency send',
+      tabTools: '🧰 Tools·QR',
+      topGuardianAria: 'Guardian contacts',
+      callsAria: 'One-tap emergency calls',
+      callGuardianLb: 'Guardian',
+      callGuardianAria: 'Send an emergency SMS to your guardian',
+      qrCardAria: 'My location QR code',
+      qrCanvasAria: 'QR code for my location map link',
+      qrCardTitle: '📍 My location QR · Map',
+      photoToolsAria: 'Send photo / QR card',
+      photoToolsTitle: '📷 Photo · QR card send',
+      photoQuick: '📷 Scene photo card',
+      qrView: 'Show QR',
+      sitAria: 'One-tap emergency messages',
+      guardianAria: 'Emergency SMS to guardians',
+      toolsAria: 'Extra signal tools',
+      fallbackAria: 'Manual location and examples',
+      inLatAria: 'Latitude', inLngAria: 'Longitude',
+      introNameAria: 'Guardian name', introPhoneAria: 'Guardian phone',
+      gNameAria: 'Guardian name', gPhoneAria: 'Guardian phone',
+      strobeStopAria: 'Stop screen flash',
+      toastAddGuardianFirst: 'Add a guardian contact first',
       safetyHtml: 'In an emergency, <b>call 911 directly first</b>. This app is a location-sharing helper.',
       permTitle: 'Allow location access so you can share your location in an emergency',
       permGuideHtml: 'Tap the lock (⋮) left of the address bar, or Settings › Apps › Browser › Permissions, and set <b>Location</b> for this site to <b>Allow</b>.',
@@ -152,7 +244,7 @@
       mapGoogle: 'Google Maps', mapKakao: 'Kakao Map', mapNaver: 'Naver Map', mapKakaoNavi: 'Kakao Navi',
       mapChipsAria: 'Choose map app',
       sendAria: 'Send location',
-      linkShareTitle: 'Send location link + message',
+      linkShareTitle: 'Send my location link + message',
       linkShareSub: 'Map link, message, time and coordinates sent as text',
       quickTitle: 'Send QR card photo',
       quickSub: 'Share the QR card image + map link auto-copied',
@@ -171,7 +263,7 @@
       guardianHint: "Save a guardian's number and one tap opens a location text message.",
       btnAddGuardians: '＋ Add guardian contact',
       btnManageGuardians: '✏️ Manage guardian contacts',
-      btnCopyLink: '📋 Copy location link',
+      btnCopyLink: '📋 Copy link',
       guardianGo: 'SMS',
       guardianAriaSend: 'Send emergency location SMS to {name}',
       toolsTitle: '🔔 Extra signal tools',
@@ -189,7 +281,7 @@
       introSubHtml: 'Save them now <small>(up to 3 · stored only on this device)</small>',
       introNamePh: 'Name (e.g. Mom)', introPhonePh: 'Phone (e.g. 010-1234-5678)',
       btnIntroSave: 'Save and start', btnIntroSkip: 'Later (use right now)',
-      introMeta: 'You can still call 911 and use the location QR right now without saving.',
+      introMeta: 'You can still call 911 and use your location link right now without saving.',
       previewTitle: 'Ready to save', previewCloseAria: 'Close', previewImgAlt: 'Preview of the scene photo and location QR card',
       previewTip: 'In KakaoTalk or your gallery, long-press the QR to open the map. Sharing the photo also copies the map link.',
       btnPreviewCopy: '📋 Copy link',
@@ -205,7 +297,7 @@
       defaultMent: 'Emergency! Here is my location.',
       smsLocationPrefix: 'Location', smsTimeLabel: 'Time',
       shareTitle: '🚨 Emergency location record', shareTimeLabel: 'Time', shareCoordLabel: 'Coordinates', shareMapLabel: 'Open map',
-      canvasTitle: 'Emergency Location', canvasAppName: 'Emergency My Location QR',
+      canvasTitle: 'Emergency Location', canvasAppName: 'SOS My Location Link',
       canvasTimeLabel: 'Time taken', canvasGpsLabel: 'GPS coordinates', canvasAccLabel: 'Accuracy',
       canvasFooterPhoto: 'Scan QR → open map · In an emergency call 911 first',
       canvasFooterCard: 'In an emergency, call 911 first',
@@ -238,13 +330,59 @@
       toastGuardianSaved: 'Saved {name}',
       toastGuardianSavedIntro: 'Saved {name} · you are ready to go',
       toastGuardianDeleted: 'Deleted {name}',
-      toastIntroSkipped: 'You can add guardian contacts below anytime'
+      toastIntroSkipped: 'You can add guardian contacts anytime in the Tools·QR tab'
     },
     ja: {
-      docTitle: '緊急 現在地QR — 1秒で位置共有',
-      metaDesc: '緊急時に現在地を大きなQRコードと現場写真カードですぐ共有。緊急状況10種のワンタップメッセージ・119/110ワンタップ通報・保護者への緊急SMS・サイレン・画面点滅。処理はすべてスマホ内で完結します。',
-      brandTitle: '緊急 現在地QR',
-      brandSub: '起動すぐ位置QR自動生成・100%スマホ内で処理',
+      docTitle: '緊急・現在地リンク — 1秒で位置共有',
+      metaDesc: '緊急時に現在地リンクをワンタップ送信。地図リンク・メッセージ・階数ヒント・高度をテキストで共有し、大きなQRコード・現場写真カード・119/110通報・保護者SMS・サイレンも。処理はすべてスマホ内で完結します。',
+      brandTitle: '緊急・現在地リンク',
+      brandSub: '起動すぐ現在地リンク自動生成・100%スマホ内で処理',
+      heroAria: '現在地リンク',
+      heroLinkLabel: '現在地リンク',
+      placeLabel: '場所ヒント（任意）',
+      placeAria: '場所を選択',
+      placeBuilding: '🏢 建物',
+      placeOutdoor: '⛰️ 屋外・山',
+      placeRoad: '🚗 道路',
+      placeWater: '🌊 水辺',
+      placeBuildingMsg: '建物',
+      placeOutdoorMsg: '屋外・山',
+      placeRoadMsg: '道路',
+      placeWaterMsg: '水辺',
+      floorAria: '階数を選択',
+      floorBasement: '地下',
+      floor1: '1階',
+      floor2_5: '2〜5階',
+      floor6_10: '6〜10階',
+      floor11_20: '11〜20階',
+      floor21up: '21階〜',
+      floorRoof: '屋上',
+      placeLine: '[場所: {place}]',
+      placeJoin: '・',
+      altLine: '高度 約{alt}m（±{acc}m・参考値）',
+      tabbarAria: '画面切替',
+      tabSend: '🚨 緊急送信',
+      tabTools: '🧰 ツール・QR',
+      topGuardianAria: '保護者の連絡先設定',
+      callsAria: 'ワンタップ緊急通報',
+      callGuardianLb: '保護者',
+      callGuardianAria: '保護者へ緊急SMSを送る',
+      qrCardAria: '現在地QRコード',
+      qrCanvasAria: '現在地の地図リンクQRコード',
+      qrCardTitle: '📍 現在地QR・地図',
+      photoToolsAria: '写真・QRカード送信',
+      photoToolsTitle: '📷 写真・QRカード送信',
+      photoQuick: '📷 現場写真＋合成',
+      qrView: 'QRを見る',
+      sitAria: '緊急状況ワンタップメッセージ',
+      guardianAria: '保護者への緊急SMS',
+      toolsAria: '補助シグナルツール',
+      fallbackAria: '位置の手入力・例示',
+      inLatAria: '緯度', inLngAria: '経度',
+      introNameAria: '保護者の名前', introPhoneAria: '保護者の電話番号',
+      gNameAria: '保護者の名前', gPhoneAria: '保護者の電話番号',
+      strobeStopAria: '画面点滅を停止',
+      toastAddGuardianFirst: '先に保護者の連絡先を登録してください',
       safetyHtml: '緊急時は<b>119・110への直接通報</b>が最優先です。このアプリは位置共有の補助ツールです。',
       permTitle: '緊急時に現在地を送るには位置情報の許可が必要です',
       permGuideHtml: 'アドレスバー左の鍵(⋮)、または設定 › アプリ › ブラウザ › 権限で、このサイトの<b>位置情報</b>を<b>「許可」</b>に変更してください。',
@@ -265,7 +403,7 @@
       mapGoogle: 'Googleマップ', mapKakao: 'Kakaoマップ', mapNaver: 'Naverマップ', mapKakaoNavi: 'Kakaoナビ',
       mapChipsAria: '地図アプリを選択',
       sendAria: '位置を送る',
-      linkShareTitle: '位置リンク＋メッセージを送る',
+      linkShareTitle: '現在地リンク＋メッセージを送る',
       linkShareSub: '地図リンク・メッセージ・時刻・座標をテキストで送信',
       quickTitle: 'QRカード写真を送る',
       quickSub: 'QRカード画像を共有＋地図リンクを自動コピー',
@@ -284,7 +422,7 @@
       guardianHint: '保護者の連絡先を保存すると、タップですぐに位置メッセージが開きます。',
       btnAddGuardians: '＋ 保護者を追加',
       btnManageGuardians: '✏️ 保護者を管理',
-      btnCopyLink: '📋 位置リンクをコピー',
+      btnCopyLink: '📋 リンクをコピー',
       guardianGo: 'SMS',
       guardianAriaSend: '{name}へ緊急位置SMSを送る',
       toolsTitle: '🔔 補助シグナルツール',
@@ -302,7 +440,7 @@
       introSubHtml: '先に登録しておきましょう <small>（最大3名・端末内のみに保存）</small>',
       introNamePh: '名前（例：家族）', introPhonePh: '電話番号（例：090-1234-5678）',
       btnIntroSave: '保存して開始', btnIntroSkip: 'あとで（今すぐ使う）',
-      introMeta: '登録しなくても119・110への通報と位置QRは今すぐ使えます。',
+      introMeta: '登録しなくても119・110への通報と現在地リンクは今すぐ使えます。',
       previewTitle: '保存の準備完了', previewCloseAria: '閉じる', previewImgAlt: '現場写真と位置QRの合成プレビュー',
       previewTip: 'KakaoTalkやギャラリーでQRを長押しすると地図が開きます。写真を共有すると地図リンクもコピーされます。',
       btnPreviewCopy: '📋 リンクをコピー',
@@ -318,7 +456,7 @@
       defaultMent: '緊急です！現在地はこちらです。',
       smsLocationPrefix: '現在地', smsTimeLabel: '時刻',
       shareTitle: '🚨 緊急位置記録', shareTimeLabel: '時刻', shareCoordLabel: '座標', shareMapLabel: '地図を開く',
-      canvasTitle: '緊急位置記録', canvasAppName: '緊急 現在地QR',
+      canvasTitle: '緊急位置記録', canvasAppName: '緊急・現在地リンク',
       canvasTimeLabel: '撮影時刻', canvasGpsLabel: 'GPS座標', canvasAccLabel: '精度',
       canvasFooterPhoto: 'QRスキャン→地図が開く・緊急時は119・110へ直接通報',
       canvasFooterCard: '緊急時は119・110への直接通報が最優先です',
@@ -351,7 +489,7 @@
       toastGuardianSaved: '{name}を保存しました',
       toastGuardianSavedIntro: '{name}を保存しました・すぐ使えます',
       toastGuardianDeleted: '{name}を削除しました',
-      toastIntroSkipped: '保護者は下からいつでも追加できます'
+      toastIntroSkipped: '保護者はツール・QRタブからいつでも追加できます'
     }
   };
 
@@ -418,9 +556,15 @@
   }
   function situations() { return SITUATIONS_I18N[lang] || SITUATIONS_I18N.ko; }
   function mapName(key) { return t('map' + key.charAt(0).toUpperCase() + key.slice(1)); }
+  function placeKeys() { return ['building', 'outdoor', 'road', 'water']; }
+  function floorKeys() { return ['floorBasement', 'floor1', 'floor2_5', 'floor6_10', 'floor11_20', 'floor21up', 'floorRoof']; }
+  function placeLabel(key) { return t('place' + key.charAt(0).toUpperCase() + key.slice(1) + 'Msg'); }
+  function floorLabel(idx) { return t(floorKeys()[idx]); }
 
   var state = {
     lat: null, lng: null, acc: null,
+    alt: null, altAcc: null,
+    place: null, floor: null, tab: 'send',
     source: 'none', sourceName: '',
     koMap: 'google', map: 'google',
     watchId: null,
@@ -466,11 +610,29 @@
     if (state.situation === null || state.situation === undefined) return null;
     return situations()[state.situation] || null;
   }
-  // 보호자 SMS · 위치 링크 복사 공용 본문 — 상황 멘트(또는 기본 문구) 최상단 + 현재 위치·시각
+  // 위치 힌트(장소·층수) + 고도 한 줄 — 타자 없이 두 번 터치
+  function placePhrase() {
+    if (!state.place) return '';
+    var p = placeLabel(state.place);
+    if (state.place === 'building' && state.floor !== null) p += t('placeJoin') + floorLabel(state.floor);
+    return fmt(t('placeLine'), { place: p });
+  }
+  function altLine() {
+    if (state.alt === null || state.altAcc === null) return '';
+    return fmt(t('altLine'), { alt: Math.round(state.alt), acc: Math.round(state.altAcc) });
+  }
+  function extraLines() {
+    var out = [];
+    var pl = placePhrase(); if (pl) out.push(pl);
+    var al = altLine(); if (al) out.push(al);
+    return out;
+  }
+  // 보호자 SMS · 위치 링크 복사 공용 본문 — 상황 멘트(또는 기본 문구) 최상단 + [위치 힌트]·고도(있을 때만) + 현재 위치·시각
   function buildSmsBody(lat, lng, acc, mapKey, time, sit) {
     var s = (sit === undefined) ? situationObj() : sit;
     var top = s ? s.msg : t('defaultMent');
-    return top + '\n' + t('smsLocationPrefix') + '(' + fmtAcc(acc) + '): ' +
+    var ex = extraLines();
+    return top + '\n' + (ex.length ? ex.join('\n') + '\n' : '') + t('smsLocationPrefix') + '(' + fmtAcc(acc) + '): ' +
       buildMapUrl(lat, lng, mapKey) + ' / ' + t('smsTimeLabel') + ': ' + time;
   }
   function buildCopyText() {
@@ -482,8 +644,10 @@
     if (state.lat === null) return '';
     var s = situationObj();
     var ment = s ? (s.emoji + ' ' + s.label + ' — ' + s.msg) : t('defaultMent');
+    var ex = extraLines();
     return t('shareTitle') + '\n' +
       ment + '\n' +
+      (ex.length ? ex.join('\n') + '\n' : '') +
       t('shareTimeLabel') + ': ' + fmtDateTime(new Date()) + '\n' +
       t('shareCoordLabel') + ': ' + coordStr(state.lat, state.lng) + ' (' + fmtAcc(state.acc) + ')\n' +
       t('shareMapLabel') + ': ' + currentUrl();
@@ -526,6 +690,53 @@
       st.textContent = t('sitStateDefault');
       st.classList.remove('on');
     }
+  }
+
+  /* ── 위치 힌트 칩 (장소 → 층수) · 탭 ──────────────────────── */
+  function renderPlaceUi() {
+    var pc = document.querySelectorAll('.pchip');
+    for (var i = 0; i < pc.length; i++) {
+      var on = pc[i].getAttribute('data-place') === state.place;
+      pc[i].classList.toggle('is-on', on);
+      pc[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var isBuilding = state.place === 'building';
+    if (!isBuilding) state.floor = null;
+    var fc = $('floorChips');
+    if (fc) fc.hidden = !isBuilding;
+    var fb = document.querySelectorAll('.fchip');
+    for (var j = 0; j < fb.length; j++) {
+      var idx = +fb[j].getAttribute('data-floor');
+      var onF = isBuilding && state.floor === idx;
+      fb[j].classList.toggle('is-on', onF);
+      fb[j].setAttribute('aria-pressed', onF ? 'true' : 'false');
+    }
+  }
+  function setPlace(key) {
+    if (placeKeys().indexOf(key) < 0) key = null;
+    if (state.place === key) { state.place = null; state.floor = null; }
+    else { state.place = key; if (key !== 'building') state.floor = null; }
+    renderPlaceUi();
+    updateGuardianLinks();
+  }
+  function setFloor(idx) {
+    if (state.place !== 'building') return;
+    if (!(idx >= 0 && idx < floorKeys().length)) idx = null;
+    state.floor = (state.floor === idx) ? null : idx;
+    renderPlaceUi();
+    updateGuardianLinks();
+  }
+  function setTab(name) {
+    if (name !== 'tools') name = 'send';
+    state.tab = name;
+    var isSend = name === 'send';
+    $('panelSend').hidden = !isSend;
+    $('panelTools').hidden = isSend;
+    $('tabSend').classList.toggle('is-on', isSend);
+    $('tabTools').classList.toggle('is-on', !isSend);
+    $('tabSend').setAttribute('aria-selected', isSend ? 'true' : 'false');
+    $('tabTools').setAttribute('aria-selected', isSend ? 'false' : 'true');
+    try { window.scrollTo(0, 0); } catch (e) {}
   }
 
   /* ── 토스트 ─────────────────────────────────────────────── */
@@ -638,14 +849,18 @@
     $('coordText').setAttribute('data-lng', has ? state.lng.toFixed(6) : '');
     $('accText').textContent = t('accPrefix') + ' ' + fmtAcc(state.acc);
     $('mapNameText').textContent = mapName(state.map);
+    var qmb = $('qrMapBadge'); if (qmb) qmb.textContent = mapName(state.map);
+    var al = altLine(), ar = $('altRow'), at = $('altText');
+    if (ar && at) { ar.hidden = !al; at.textContent = al; }
     updateStatusUi();
     updatePermCard();
-    $('btnGpsRetry').hidden = !(state.source === 'example' || state.source === 'manual' || isErrKind());
     updateGuardianLinks();
   }
-  function setLocation(lat, lng, acc, source, sourceName) {
+  function setLocation(lat, lng, acc, source, sourceName, alt, altAcc) {
     state.lat = +lat; state.lng = +lng;
     state.acc = (acc === null || acc === undefined || !isFinite(acc)) ? null : +acc;
+    state.alt = (typeof alt === 'number' && isFinite(alt)) ? alt : null;
+    state.altAcc = (typeof altAcc === 'number' && isFinite(altAcc)) ? altAcc : null;
     state.source = source;
     state.sourceName = sourceName || '';
     updateLocationUi();
@@ -691,7 +906,7 @@
     state.gpsErr = false;
     state.permBlocked = false;
     state.statusKind = 'wait';
-    setLocation(c.latitude, c.longitude, c.accuracy, 'gps', '');
+    setLocation(c.latitude, c.longitude, c.accuracy, 'gps', '', c.altitude, c.altitudeAccuracy);
   }
   function onGpsErr(err) {
     if (state.source === 'manual' || state.source === 'example') return;
@@ -710,7 +925,6 @@
     }
     updateStatusUi();
     updatePermCard();
-    $('btnGpsRetry').hidden = false;
     openFallback(true);
   }
 
@@ -718,6 +932,7 @@
   function openFallback(force) {
     var d = $('fallbackDetails');
     if (!d) return;
+    setTab('tools'); // 예시·직접 입력은 도구·QR 탭에 있으므로 그곳으로 이동
     d.open = true;
     if (force) {
       try { d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
@@ -780,6 +995,7 @@
       chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     $('mapNameText').textContent = mapName(state.map);
+    var qmb = $('qrMapBadge'); if (qmb) qmb.textContent = mapName(state.map);
   }
   function setMap(mapKey, announce) {
     if (!MAPS[mapKey]) mapKey = 'google';
@@ -826,12 +1042,10 @@
     var single = (lang === 'en'); // EN: 911 단일 초대형 버튼
     $('calls').classList.toggle('single', single);
     c112.hidden = single;
-    if (!single) {
-      $('call112Num').textContent = d.call112Num;
-      $('call112Lb').textContent = d.call112Lb;
-      c112.setAttribute('href', d.call112Href);
-      c112.setAttribute('aria-label', d.call112Aria);
-    }
+    $('call112Num').textContent = d.call112Num;
+    $('call112Lb').textContent = d.call112Lb;
+    c112.setAttribute('href', d.call112Href);
+    c112.setAttribute('aria-label', d.call112Aria);
   }
   function applyI18n() {
     var d = I18N[lang] || I18N.ko;
@@ -859,6 +1073,11 @@
       var ka = ars[a].getAttribute('data-i18n-aria');
       if (d[ka] !== undefined) ars[a].setAttribute('aria-label', d[ka]);
     }
+    var tts = document.querySelectorAll('[data-i18n-title]');
+    for (var tt = 0; tt < tts.length; tt++) {
+      var kt = tts[tt].getAttribute('data-i18n-title');
+      if (d[kt] !== undefined) tts[tt].setAttribute('title', d[kt]);
+    }
     // 예시 버튼 이름
     var exs = document.querySelectorAll('.ex-btn');
     for (var e2 = 0; e2 < exs.length; e2++) {
@@ -878,6 +1097,7 @@
     applyI18n();
     renderSituationUi();
     renderGuardians();
+    renderPlaceUi();
     updateMapChips();
     updateLocationUi();
     updateToolUi();
@@ -947,6 +1167,18 @@
       var g = guardians[+links[i].getAttribute('data-idx')];
       if (g) links[i].href = smsHref(g);
     }
+    updateCallGuardian();
+  }
+  // 첫 화면 원터치 전화 줄의 보호자 버튼 (보호자 있으면 첫 보호자 SMS · 없으면 등록 모달)
+  function updateCallGuardian() {
+    var el = $('callGuardian');
+    if (!el) return;
+    var lb = $('callGuardianLb');
+    if (lb) lb.textContent = t('callGuardianLb');
+    el.setAttribute('aria-label', t('callGuardianAria'));
+    var has = guardians.length > 0;
+    el.classList.toggle('has-guardian', has);
+    el.setAttribute('href', has ? smsHref(guardians[0]) : '#');
   }
   function renderGuardianManage() {
     var box = $('gManageList');
@@ -1691,6 +1923,39 @@
     // 언어 순환 버튼 (KO → EN → JA → KO)
     $('btnLang').addEventListener('click', rotateLang);
 
+    // 하단 2탭 (🚨 긴급 전송 / 🧰 도구·QR)
+    $('tabSend').addEventListener('click', function () { setTab('send'); });
+    $('tabTools').addEventListener('click', function () { setTab('tools'); });
+    $('btnOpenQr').addEventListener('click', function () { setTab('tools'); });
+
+    // 상단 보호자 설정 아이콘
+    $('btnTopGuardian').addEventListener('click', function () {
+      renderGuardianManage();
+      openModal('guardianModal');
+    });
+
+    // 위치 힌트 칩 — 1단계 장소 · 2단계 층수(건물일 때만)
+    var pchips = document.querySelectorAll('.pchip');
+    for (var pi = 0; pi < pchips.length; pi++) {
+      pchips[pi].addEventListener('click', function () { setPlace(this.getAttribute('data-place')); });
+    }
+    var fchips = document.querySelectorAll('.fchip');
+    for (var fi = 0; fi < fchips.length; fi++) {
+      fchips[fi].addEventListener('click', function () { setFloor(+this.getAttribute('data-floor')); });
+    }
+
+    // 원터치 전화 줄의 보호자 버튼 — 보호자 없으면 등록 모달
+    $('callGuardian').addEventListener('click', function (ev) {
+      if (guardians.length === 0) {
+        ev.preventDefault();
+        renderGuardianManage();
+        openModal('guardianModal');
+        return;
+      }
+      if (state.lat === null) { ev.preventDefault(); toast(t('toastNeedLocationShort')); return; }
+      this.href = smsHref(guardians[0]);
+    });
+
     // 지도 칩
     var chips = document.querySelectorAll('.map-chips .chip');
     for (var i = 0; i < chips.length; i++) {
@@ -1728,6 +1993,10 @@
     });
 
     // 사진 선택
+    $('btnPhotoHome').addEventListener('click', function () {
+      if (!ensureLocationForComposite()) return;
+      $('fileCamera').click();
+    });
     $('btnPhoto').addEventListener('click', function () {
       if (!ensureLocationForComposite()) return;
       $('fileCamera').click();
@@ -1857,6 +2126,8 @@
     applyI18n();
     renderSituationUi();
     renderGuardians();
+    renderPlaceUi();
+    setTab('send');
     bindEvents();
     updateMapChips();
     tick();
@@ -1877,7 +2148,7 @@
 
   // 테스트·확장용 읽기 전용 인터페이스
   window.SOSQR = {
-    version: '1.3.0',
+    version: '2.0.0',
     getLang: function () { return lang; },
     setLang: function (next) { setLang(next, true); },
     situations: function () { return situations(); },
@@ -1886,10 +2157,15 @@
     smsBody: buildSmsBody,
     copyText: buildCopyText,
     shareText: buildShareText,
+    setTab: function (name) { setTab(name); },
+    setPlace: function (key) { setPlace(key); },
+    setFloor: function (idx) { setFloor(idx); },
     getState: function () {
       return {
         lang: lang,
         lat: state.lat, lng: state.lng, acc: state.acc,
+        alt: state.alt, altAcc: state.altAcc,
+        place: state.place, floor: state.floor, tab: state.tab,
         source: state.source, sourceName: state.sourceName,
         map: state.map, koMap: state.koMap, url: state.url, modules: state.modules,
         situation: state.situation,
